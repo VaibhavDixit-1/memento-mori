@@ -1,0 +1,13 @@
+# Automatically generated - DO NOT EDIT!
+
+"$schema" = "../../schemas/schema.json"
+
+[[permission]]
+identifier = "allow-init-layout"
+description = "Enables the init_layout command without any pre-configured scope."
+commands.allow = ["init_layout"]
+
+[[permission]]
+identifier = "deny-init-layout"
+description = "Denies the init_layout command without any pre-configured scope."
+commands.deny = ["init_layout"]

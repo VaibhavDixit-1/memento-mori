@@ -1,0 +1,4 @@
+"$schema" = "schemas/schema.json"
+[default]
+description = "Enables the app's Android SAF workspace bridge commands."
+permissions = ["allow-pick-workspace", "allow-workspace-status", "allow-init-layout", "allow-list-tree", "allow-read-text", "allow-write-text-atomic", "allow-append-line", "allow-move-file", "allow-delete-file", "allow-rebuild-index", "allow-index-summary", "allow-lookup-record"]

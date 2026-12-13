@@ -5,7 +5,7 @@ Later plans are written once the previous milestone is working, so they match ac
 
 | # | Plan | Status |
 |---|------|--------|
-| 01 | Core foundation, permissions & diagnostics | next |
+| 01 | Core foundation, permissions & diagnostics | done |
 | 02 | Areas, projects & tasks (CRUD + views) | not written |
 | 03 | Repeats, reminders, dates & tags | not written |
 | 04 | Time tracker & pomodoro | not written |

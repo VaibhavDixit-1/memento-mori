@@ -1,156 +1,19 @@
 <script lang="ts">
-  import { invoke } from "@tauri-apps/api/core";
-
-  let name = $state("");
-  let greetMsg = $state("");
-
-  async function greet(event: Event) {
-    event.preventDefault();
-    // Learn more about Tauri commands at https://tauri.app/develop/calling-rust/
-    greetMsg = await invoke("greet", { name });
-  }
+  import { appModules, appContext } from '$lib/core/modules';
+  import { onMount } from 'svelte';
+  import { storage } from '$lib/core/storage';
+  import { House, ListChecks, Clock, Folder, CalendarBlank, Wrench } from 'phosphor-svelte';
+  let activeId = $state(appModules[0]?.id ?? 'diagnostics');
+  let active = $derived(appModules.find(item => item.id === activeId) ?? appModules[0]);
+  onMount(() => { for(const item of appModules) void item.onLoad?.(appContext); const rescan=()=>{if(document.visibilityState==='visible') void Promise.all([storage.listTree(), storage.indexSummary()]).catch(()=>undefined)}; document.addEventListener('visibilitychange',rescan); return ()=>document.removeEventListener('visibilitychange',rescan); });
+  const icons = { diagnostics: Wrench, tasks: ListChecks, time: Clock, projects: Folder, calendar: CalendarBlank };
 </script>
-
-<main class="container">
-  <h1>Welcome to Tauri + Svelte</h1>
-
-  <div class="row">
-    <a href="https://vite.dev" target="_blank">
-      <img src="/vite.svg" class="logo vite" alt="Vite Logo" />
-    </a>
-    <a href="https://tauri.app" target="_blank">
-      <img src="/tauri.svg" class="logo tauri" alt="Tauri Logo" />
-    </a>
-    <a href="https://svelte.dev" target="_blank">
-      <img src="/svelte.svg" class="logo svelte-kit" alt="SvelteKit Logo" />
-    </a>
-  </div>
-  <p>Click on the Tauri, Vite, and SvelteKit logos to learn more.</p>
-
-  <form class="row" onsubmit={greet}>
-    <input id="greet-input" placeholder="Enter a name..." bind:value={name} />
-    <button type="submit">Greet</button>
-  </form>
-  <p>{greetMsg}</p>
-</main>
-
+<svelte:head><title>Memento Mori</title><meta name="theme-color" content="#000000" /></svelte:head>
+<div class="app-shell">
+  <aside class="sidebar"><div class="brand"><div class="mark"><House size={20} weight="duotone" /></div><span>Memento Mori</span></div><p class="nav-label">WORKSPACE</p><nav>{#each appModules as item (item.id)}{@const Icon=icons[item.id as keyof typeof icons] ?? House}<button class:active={activeId===item.id} onclick={()=>activeId=item.id}><Icon size={20} weight={activeId===item.id?'fill':'regular'} /><span>{item.title}</span></button>{/each}</nav><div class="side-foot">Local first · Your files stay yours</div></aside>
+  <main><header class="mobile-head"><span class="mark"><House size={19} weight="duotone" /></span><span>{active?.title ?? 'Memento Mori'}</span></header><div class="content">{#if active}<active.component />{/if}</div></main>
+  <nav class="bottom-nav" aria-label="Main navigation">{#each appModules as item (item.id)}{@const Icon=icons[item.id as keyof typeof icons] ?? House}<button class:active={activeId===item.id} aria-label={item.title} onclick={()=>activeId=item.id}><Icon size={22} weight={activeId===item.id?'fill':'regular'} /><span>{item.title}</span></button>{/each}</nav>
+</div>
 <style>
-.logo.vite:hover {
-  filter: drop-shadow(0 0 2em #747bff);
-}
-
-.logo.svelte-kit:hover {
-  filter: drop-shadow(0 0 2em #ff3e00);
-}
-
-:root {
-  font-family: Inter, Avenir, Helvetica, Arial, sans-serif;
-  font-size: 16px;
-  line-height: 24px;
-  font-weight: 400;
-
-  color: #0f0f0f;
-  background-color: #f6f6f6;
-
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  -webkit-text-size-adjust: 100%;
-}
-
-.container {
-  margin: 0;
-  padding-top: 10vh;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  text-align: center;
-}
-
-.logo {
-  height: 6em;
-  padding: 1.5em;
-  will-change: filter;
-  transition: 0.75s;
-}
-
-.logo.tauri:hover {
-  filter: drop-shadow(0 0 2em #24c8db);
-}
-
-.row {
-  display: flex;
-  justify-content: center;
-}
-
-a {
-  font-weight: 500;
-  color: #646cff;
-  text-decoration: inherit;
-}
-
-a:hover {
-  color: #535bf2;
-}
-
-h1 {
-  text-align: center;
-}
-
-input,
-button {
-  border-radius: 8px;
-  border: 1px solid transparent;
-  padding: 0.6em 1.2em;
-  font-size: 1em;
-  font-weight: 500;
-  font-family: inherit;
-  color: #0f0f0f;
-  background-color: #ffffff;
-  transition: border-color 0.25s;
-  box-shadow: 0 2px 2px rgba(0, 0, 0, 0.2);
-}
-
-button {
-  cursor: pointer;
-}
-
-button:hover {
-  border-color: #396cd8;
-}
-button:active {
-  border-color: #396cd8;
-  background-color: #e8e8e8;
-}
-
-input,
-button {
-  outline: none;
-}
-
-#greet-input {
-  margin-right: 5px;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    color: #f6f6f6;
-    background-color: #2f2f2f;
-  }
-
-  a:hover {
-    color: #24c8db;
-  }
-
-  input,
-  button {
-    color: #ffffff;
-    background-color: #0f0f0f98;
-  }
-  button:active {
-    background-color: #0f0f0f69;
-  }
-}
-
+.app-shell{min-height:100dvh;display:grid;grid-template-columns:230px minmax(0,1fr);background:var(--bg);color:var(--text)}.sidebar{height:100dvh;position:sticky;top:0;background:var(--surface);padding:24px 14px;display:flex;flex-direction:column}.brand{display:flex;align-items:center;gap:10px;font-weight:700;padding:0 10px 34px}.mark{width:34px;height:34px;display:grid;place-items:center;border-radius:10px;background:#dfaa551b;color:var(--accent)}.nav-label{font-size:.68rem;letter-spacing:.14em;color:var(--text-dim);padding-left:12px;margin-bottom:10px}.sidebar nav{display:grid;gap:5px}.sidebar button,.bottom-nav button{border:0;background:transparent;color:var(--text-muted);display:flex;align-items:center;gap:12px;text-align:left;cursor:pointer}.sidebar button{padding:12px;border-radius:8px}.sidebar button.active,.bottom-nav button.active{background:#dfaa5518;color:var(--accent)}.side-foot{margin-top:auto;padding:10px;color:var(--text-dim);font-size:.75rem}main{min-width:0}.content{max-width:1120px;margin:auto;padding:36px 40px 50px}.mobile-head,.bottom-nav{display:none}@media(max-width:720px){.app-shell{display:block;padding-bottom:calc(66px + env(safe-area-inset-bottom))}.sidebar{display:none}.content{padding:22px 16px calc(20px + env(safe-area-inset-bottom))}.mobile-head{height:56px;display:flex;align-items:center;gap:10px;padding:env(safe-area-inset-top) 16px 0;background:var(--surface);font-weight:650}.mark{width:30px;height:30px}.bottom-nav{display:flex;position:fixed;z-index:5;bottom:0;left:0;right:0;padding:6px 4px calc(6px + env(safe-area-inset-bottom));background:#171717f5;border-top:1px solid var(--border);justify-content:space-around;backdrop-filter:blur(16px)}.bottom-nav button{flex:1;min-width:0;min-height:48px;justify-content:center;flex-direction:column;gap:2px;font-size:.65rem}.bottom-nav button span{white-space:nowrap}}
 </style>

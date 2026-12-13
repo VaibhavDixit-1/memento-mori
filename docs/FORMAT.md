@@ -8,7 +8,7 @@ Each area, project, and task is stored as one Markdown file with YAML frontmatte
 - **Timestamps**: ISO 8601 strings with UTC offset (e.g. `"2026-12-02T18:00:00+00:00"`).
 - **Dates**: `"YYYY-MM-DD"` strings (always quoted in YAML so parsers do not coerce them into native date types).
 - **YAML strings**: always quoted when written.
-- **Unknown fields**: preserved verbatim (key + value) whenever a file is rewritten.
+- **Unknown fields**: unchanged YAML field blocks (key, value, comments, and scalar spelling) are preserved verbatim when another field is edited. New or changed YAML strings, including dates, are written quoted. JSONL records retain unknown keys when decoded and re-encoded.
 - **Atomic writes**: write via temp-and-replace where supported so Syncthing never syncs a partial file.
 - **Conflicts**: Syncthing conflict files (`*.sync-conflict-*`) are never overwritten silently; they are surfaced to the app.
 
