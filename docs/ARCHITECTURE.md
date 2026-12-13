@@ -3,7 +3,7 @@
 Small Rust + TypeScript core plus auto-loaded feature modules.
 
 ## Layer split (Rust vs TypeScript)
-- **Rust (`src-tauri/src/`)**: owns heavy/platform work — desktop & Android SAF folder access, atomic file reads/writes/moves/appends, Syncthing conflict detection, lossless YAML frontmatter & JSONL parsing/serialization, rebuildable local index cache in app-private storage, file watching, and Tauri plugin registration.
+- **Rust (`src-tauri/src/`)**: owns heavy/platform work — desktop & Android SAF folder access, file reads/writes/moves/appends, Syncthing conflict detection, lossless YAML frontmatter & JSONL parsing/serialization, rebuildable local index cache in app-private storage, file watching, and Tauri plugin registration. Desktop writes use temp-file replacement; Android SAF writes go through the selected document provider and overwrite the document in place because SAF providers do not offer a portable atomic-replace operation.
 - **TypeScript Core (`src/lib/core/`)**: typed wrappers over Tauri IPC commands, active workspace state, event bus (bridging file-change events from Rust), record lookups by kind/ID, `import.meta.glob` module loader, and the responsive app shell + shared UI primitives (virtualized list, notifications helper).
 - **Feature Modules (`src/modules/<name>/`)**: `tasks`, `time`, `projects`, `calendar` (later), `diagnostics` (dev/health). Each exports a module definition from `src/modules/<name>/index.ts`, is auto-loaded without editing core, and reads other modules' records only through `ctx` lookups by ID (never direct cross-module imports).
 

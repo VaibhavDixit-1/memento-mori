@@ -14,7 +14,7 @@ export const storage = {
   },
   initLayout: () => android ? native<void>('init_layout') : invoke<void>('init_layout'),
   listTree: () => android ? native<TreeEntry[]>('list_tree') : invoke<TreeEntry[]>('list_tree'),
-  async readText(path: string) { return android ? (await native<{text:string}>('read_text', { path })).text : invoke<string>('read_text', { path }); },
+  readText: (path: string): Promise<string> => android ? native<string>('read_text', { path }) : invoke<string>('read_text', { path }),
   writeTextAtomic: (path: string, text: string) => android ? native<void>('write_text_atomic', { path, text }) : invoke<void>('write_text_atomic', { path, text }),
   appendLine: (path: string, line: string) => android ? native<void>('append_line', { path, text: line }) : invoke<void>('append_line', { path, line }),
   moveFile: (from: string, to: string) => android ? native<void>('move_file', { from, to }) : invoke<void>('move_file', { from, to }),

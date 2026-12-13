@@ -11,6 +11,11 @@
     "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
     "check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
     "tauri": "tauri",
+    "android:dev": "tauri android dev",
+    "android:run": "tauri android run",
+    "android:build:debug": "tauri android build --debug --apk --target aarch64",
+    "android:install:debug": "adb install -r src-tauri/gen/android/app/build/outputs/apk/universal/debug/app-universal-debug.apk",
+    "android:launch": "adb shell monkey -p com.ovid.mementomori 1",
     "test": "vitest run"
   },
   "license": "MIT",

@@ -13,8 +13,13 @@ Standard technical details, commands, and stack gotchas for Memento Mori (`Tauri
 ### Tauri & Rust
 - `pnpm tauri dev` — Run desktop app in dev mode (starts `pnpm dev` automatically)
 - `pnpm tauri build` — Build desktop app bundle
-- `pnpm tauri android dev` — Run on connected Android device/emulator
-- `pnpm tauri android build` — Build Android APK/AAB
+- `pnpm android:dev` — Install/run the live development app on a running emulator or connected device
+- `pnpm android:dev --host <LAN-IP>` — Use when a physical device needs to reach the computer's Vite dev server over Wi-Fi
+- `pnpm android:build:debug` — Build an installable arm64 debug APK
+- `pnpm android:install:debug` — Install that APK with `adb` on the selected device
+- `pnpm android:launch` — Launch the installed app
+- `pnpm android:run` — Run the production frontend on a connected device
+- `pnpm tauri android build` — Build release APK/AAB artifacts (the APK is unsigned unless signing is configured)
 - `cargo check --manifest-path src-tauri/Cargo.toml` — Typecheck Rust backend
 - `cargo test --manifest-path src-tauri/Cargo.toml` — Run Rust unit tests
 - `cargo clippy --manifest-path src-tauri/Cargo.toml` — Lint Rust code
@@ -46,6 +51,8 @@ Standard technical details, commands, and stack gotchas for Memento Mori (`Tauri
 - **Rust Edition 2024**: `src-tauri/Cargo.toml` uses `edition = "2024"`. Organize Rust code into modules (`src-tauri/src/<module>.rs`) instead of growing `lib.rs` indefinitely.
 
 ## Android & Mobile Notes
-- **Dev server host**: `vite.config.js` reads `TAURI_DEV_HOST` for mobile device HMR; do not break that config.
+- **Device setup**: Install Android Studio, Android SDK platform tools, NDK, and a JDK. Start an emulator or enable USB debugging on a phone, authorize the computer, and verify `adb devices -l` shows the device as `device` (not `unauthorized` or `offline`).
+- **Dev server host**: `vite.config.js` reads `TAURI_DEV_HOST` for mobile device HMR; do not break that config. A physical phone needs a reachable host address, typically `pnpm android:dev --host <computer-LAN-IP>`, and firewall access to ports 1420 and 1421.
+- **Debug installation**: Use the installable debug APK from `pnpm android:build:debug`; install it with `pnpm android:install:debug`. A release APK built without signing configuration is unsigned and cannot be installed with `adb install`.
 - **Scoped Storage / SAF**: On Android, user-picked folders return content URIs (`content://...`) via SAF, not direct POSIX paths. Standard `std::fs` does not work on SAF URIs directly without an Android plugin or Kotlin bridge handling `DocumentFile` / `ContentResolver` + persisted URI permissions.
 - **Mobile WebView UX**: Account for safe-area insets (`env(safe-area-inset-top)`, `env(safe-area-inset-bottom)`), virtual keyboard resizing, and >=44px touch targets.
