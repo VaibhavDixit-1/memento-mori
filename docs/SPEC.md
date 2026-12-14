@@ -34,6 +34,11 @@ Each is a file (`areas/<id>.md`, `projects/<id>.md`) with name, color, icon (Pho
 ## Phone navigation
 Bottom tabs (`Tasks`, `Time`, `Projects`, later `Calendar`) and a quick-add button. Running-timer bar shows on the Time tab.
 
+## Keyboard and command access
+- The app should be keyboard-centric on desktop, with letter-based and sequential shortcuts preferred where they fit over modifier-heavy combinations.
+- Provide a command palette and a dedicated search bar, each available through a keyboard shortcut. Exact shortcut sequences and command scope remain to be designed with the relevant modules.
+- Keyboard access complements the phone's touch-first navigation; core actions must remain usable without a physical keyboard.
+
 ## Not doing
 - Imports from other apps, compatibility or migration code.
 - Backend or accounts.
