@@ -14,8 +14,8 @@ Plain files in one synced folder are the source of truth. No backend.
 - **Keep project guidance current.** Treat `AGENTS.md`, everything under `.agents/` and `docs/`, and `CHANGELOG.md` as working project files. Update them when implementation or decisions change, and revise or remove immature AI-generated guidance when it no longer fits. Do not preserve wording just because it is already documented.
 - **Keep product copy personal and useful.** Avoid generic marketing or reassurance copy such as “Your files stay yours”; this is a personal app and its interface should focus on useful actions and information.
 - **Keep appearance theming simple.** Centralize the main visual choices in a small set of CSS variables so a future in-app theme editor can be built without exposing a large collection of individual controls. This is a future direction, not a current feature requirement.
-- **Dependencies**: Add well-maintained npm packages, Rust crates, or official Tauri plugins when useful without stopping to ask. Avoid bloated UI frameworks (see `docs/STYLE.md`).
-- **Ambiguities**: Follow settled decisions in `docs/DESIGN.md` and `docs/FORMAT.md`. For minor unspecified UI/implementation details, pick a sensible default, implement it, and mention it in your summary. Only stop to ask on major product forks or conflicting specs.
+- **Dependencies**: Add well-maintained npm packages, Rust crates, or official Tauri plugins when useful without stopping to ask. Avoid bloated UI frameworks (see `docs/DESIGN.md`).
+- **Ambiguities**: Follow settled decisions in `docs/SPEC.md` and `docs/FORMAT.md`. For minor unspecified UI/implementation details, pick a sensible default, implement it, and mention it in your summary. Only stop to ask on major product forks or conflicting specs.
 - **No migration/legacy code**: App is built from scratch. Exception: when rewriting user data files, always preserve unknown fields (`docs/FORMAT.md`).
 
 ## Git Workflow
@@ -41,10 +41,23 @@ Plain files in one synced folder are the source of truth. No backend.
 - Run the `verify` skill (`.agents/skills/verify/SKILL.md`) before reporting work as done. Report honestly what passed, failed, or could not run (e.g., Android device build).
 
 ## Where to Look
-- **Technical stack & commands**: `docs/TECH.md`
-- **Product decisions**: `docs/DESIGN.md`
+- **Development & stack reference**: `docs/DEVELOPMENT.md`
+- **Product spec & decisions**: `docs/SPEC.md`
 - **File formats**: `docs/FORMAT.md`
 - **Module & storage architecture**: `docs/ARCHITECTURE.md`
-- **Visual style**: `docs/STYLE.md`
-- **Milestones**: `docs/plans/`
+- **UI design & style**: `docs/DESIGN.md`
+- **Milestones & prompts**: `docs/plans/` and `docs/prompts/`
 - **Agent skills**: `.agents/skills/` (`verify`, `new-module`, `format-change`)
+
+<!-- antislop:start -->
+## antislop
+For UI, copy, people, mobile layout, code comments, or a pixel clone from a reference, read these installed skill files directly (use these paths even if a same-named global skill exists):
+- Core filter, UI, copy, or code comments: `antislop`: `.agents/skills/antislop/SKILL.md`
+- UI / visual: `antislop-ui`: `.agents/skills/antislop-ui/SKILL.md`
+- Mobile / responsive: `antislop-layoutmobile`: `.agents/skills/antislop-layoutmobile/SKILL.md`
+- Code comments: `antislop-code`: `.agents/skills/antislop-code/SKILL.md`
+Before starting UI, web, copy, or code comment work, follow the core's "Two Usage Modes" section in strict order: explicit session instruction first, then global preference, then ask. A session instruction always wins. For a resolved mode, say `antislop active: <mode> (session override).` or `antislop active: <mode> (global preference).` once before presenting findings or making edits, using the actual mode and source. Acknowledging the user's request without naming the source does not replace this notice. For a task with no UI, copy, interface, or comment surface, do not load or apply antislop and do not ask the mode question.
+Only an explicit choice of antislop during or after selects a session mode. A request to review, audit, or avoid file edits does not select a mode; read the global preference in that case. Another skill's mode does not select antislop's mode.
+If the mode is unresolved, ask during/after and end the response; wait for the answer before any UI review, planning, or concept. For read-only tasks, put the active-mode notice only at the start of the final answer, never in progress messages. For editing tasks, announce before the first edit and omit it from the final answer.
+To update antislop later: `npx antislop-ai --update`, or run `npx antislop-ai` and pick Overwrite them.
+<!-- antislop:end -->

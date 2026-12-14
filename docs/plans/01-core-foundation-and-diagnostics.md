@@ -7,7 +7,7 @@ Goal: Build all shared, inevitable infrastructure for Memento Mori on **Linux an
   - Remove Tauri template demo code (`greet` command in `src-tauri/src/lib.rs`, demo markup/styles in `src/routes/+page.svelte`).
   - Add `vitest` (and `"test": "vitest run"` in `package.json`) for TypeScript unit tests.
 - [x] **Dark responsive app shell & style tokens**:
-  - Add CSS variables matching `docs/STYLE.md` (pure black background, charcoal surfaces, subtle border/text tokens, `8px/12px/16px` radius scale, safe-area inset padding for mobile).
+  - Add CSS variables matching `docs/DESIGN.md` (pure black background, charcoal surfaces, subtle border/text tokens, `8px/12px/16px` radius scale, safe-area inset padding for mobile).
   - Install `@phosphor-icons/svelte` (or equivalent tree-shakeable Phosphor icon package).
   - Build minimal navigation shell (mobile bottom bar + desktop sidebar/nav) driven by auto-loaded modules, plus clean placeholder slots for future modules (`Tasks`, `Time`, `Projects`, `Calendar`).
 - [x] **Platform storage & permissions (Linux + Android SAF)**:

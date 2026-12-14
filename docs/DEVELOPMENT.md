@@ -1,4 +1,4 @@
-# Technical Stack & Dev Reference
+# Development Guide
 
 Standard technical details, commands, and stack gotchas for Memento Mori (`Tauri 2 + SvelteKit + Svelte 5 + TypeScript + Rust + Android`).
 

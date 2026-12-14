@@ -16,7 +16,7 @@ pnpm check        # Typecheck Svelte + TypeScript
 pnpm build        # Build frontend static bundle
 ```
 
-See [docs/TECH.md](docs/TECH.md) for full Rust/Android commands and [AGENTS.md](AGENTS.md) for repo conventions.
+See [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) for full Rust/Android commands and [AGENTS.md](AGENTS.md) for repo conventions.
 
 ## Android development and installation
 
@@ -41,8 +41,10 @@ pnpm android:launch
 `android:run` runs the production frontend on a connected device. The release APK from a normal release build is unsigned and is not the right artifact for `adb install`; use the debug APK commands above for local device testing.
 
 ## Documentation
-- [docs/DESIGN.md](docs/DESIGN.md) — Product scope and settled decisions
+- [docs/SPEC.md](docs/SPEC.md) — Product specification and settled decisions
+- [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) — Commands, stack conventions, and Android setup
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — Core, modules, storage, index cache
 - [docs/FORMAT.md](docs/FORMAT.md) — Synced plain-file formats
-- [docs/STYLE.md](docs/STYLE.md) — UI look & feel
+- [docs/DESIGN.md](docs/DESIGN.md) — UI design & visual direction
 - [docs/plans/](docs/plans/README.md) — Milestone plans
+- [docs/prompts/](docs/prompts/02-areas-projects-tasks.md) — Milestone implementation prompts
