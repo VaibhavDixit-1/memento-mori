@@ -1,0 +1,544 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#000000">
+  <title>Memento Mori — interface mockup</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #efefef;
+      --ink-soft: #b0b0b0;
+      --ink-dim: #858585;
+      --ground: #000000;
+      --surface: #131313;
+      --rail: #080808;
+      --surface-hover: #1a1a1a;
+      --row-hover: #090909;
+      --nav-active: #191919;
+      --line: #303030;
+      --line-soft: #171717;
+      --live: #c8dc68;
+      --second-accent: #e18b6f;
+      --button-fill: #202020;
+      --button-hover: #2a2a2a;
+      --control-fill: #111111;
+      --check-border: #666666;
+      --check-fill: #111111;
+      --check-inset: #000000;
+      --search-border: #4a4a4a;
+      --primary-button: #c8dc68;
+      --primary-button-hover: #d6e985;
+      --id-ink: #b0b0b0;
+      --id-marker: #777777;
+      --backdrop: #080906c7;
+      --nav-backdrop: #080808;
+      --font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-time: ui-monospace, SFMono-Regular, Menlo, monospace;
+      --type-xs: 0.72rem;
+      --type-sm: 0.82rem;
+      --type-base: 0.92rem;
+      --type-lg: 1.15rem;
+      --type-title: clamp(1.65rem, 3vw, 2rem);
+      --space-1: 0.25rem;
+      --space-2: 0.5rem;
+      --space-3: 0.75rem;
+      --space-4: 1rem;
+      --space-5: 1.25rem;
+      --space-6: 1.5rem;
+      --space-8: 2rem;
+      --space-10: 2.5rem;
+      --radius-small: 999px;
+      --radius-medium: 0.6rem;
+      --rail-width: 13.75rem;
+      --page-width: 72rem;
+      --tap: 2.75rem;
+      --control-height: 2.25rem;
+      --control-pad-y: 0.05rem;
+    }
+    * { box-sizing: border-box; }
+    html { background: var(--ground); }
+    body { margin: 0; min-height: 100dvh; background: var(--ground); color: var(--ink); font: var(--type-base)/1.5 var(--font-body); }
+    button, input, textarea, select { font: inherit; }
+    button, select, input[type="checkbox"] { cursor: pointer; }
+    :disabled { cursor: not-allowed; }
+    :focus-visible { outline: 2px solid var(--live); outline-offset: 3px; }
+    button { color: inherit; }
+    .app { min-height: 100dvh; display: grid; grid-template-columns: var(--rail-width) minmax(0, 1fr); }
+    .rail { display: flex; flex-direction: column; padding: var(--space-5) var(--space-3); background: var(--rail); }
+    .wordmark { padding: 0 var(--space-2); color: var(--ink); font-size: var(--type-base); font-weight: 650; letter-spacing: -0.035em; }
+    .rail-date { margin: var(--space-8) var(--space-2) var(--space-6); padding-bottom: var(--space-5); border-bottom: 1px solid var(--line); }
+    .rail-date strong { display: block; font-size: var(--type-lg); font-weight: 560; letter-spacing: -0.035em; }
+    .rail-date span { color: var(--ink-soft); font-size: var(--type-sm); }
+    .nav-group { display: grid; gap: 0; margin-bottom: var(--space-5); }
+    .nav-label { display: none; }
+    .nav-button { min-height: 2rem; display: flex; align-items: center; gap: var(--space-2); border: 0; border-radius: 0.3rem; padding: 0 var(--space-3); background: transparent; color: var(--ink-soft); text-align: left; }
+    .nav-button:hover { color: var(--ink); background: var(--surface-hover); }
+    .nav-button.active { color: var(--ink); background: var(--nav-active); }
+    .nav-letter { width: 1.15rem; color: var(--ink-dim); font-size: var(--type-sm); text-align: center; }
+    .nav-count { margin-left: auto; color: var(--ink-dim); font-size: var(--type-xs); }
+    .rail-bottom { margin-top: auto; display: grid; gap: var(--space-3); }
+    .sample-note { color: var(--ink-dim); font-size: var(--type-xs); line-height: 1.4; padding: var(--space-2); }
+    .optional { color: var(--ink-dim); font-size: var(--type-xs); }
+    .ids-control { min-height: var(--tap); display: flex; align-items: center; gap: var(--space-2); color: var(--ink-soft); font-size: var(--type-xs); padding: 0 var(--space-2); white-space: nowrap; }
+    .ids-control input { appearance: none; width: 1.1rem; height: 1.1rem; border: 3px solid var(--check-border); border-radius: 50%; background: var(--check-fill); }
+    .ids-control input:checked { border-color: var(--live); background: var(--live); box-shadow: inset 0 0 0 3px var(--check-inset); }
+    .main { min-width: 0; }
+    .topbar { height: 3.75rem; display: flex; justify-content: space-between; align-items: center; gap: var(--space-4); padding: 0 var(--space-8); border-bottom: 1px solid var(--line-soft); }
+    .crumb { color: var(--ink-soft); font-size: var(--type-sm); }
+    .top-actions { display: flex; align-items: center; gap: var(--space-3); }
+    .sample-flag { color: var(--ink-dim); font-size: var(--type-xs); }
+    .mobile-sample { display: none; color: var(--ink-dim); font-size: var(--type-xs); }
+    .button { min-height: var(--control-height); padding: var(--control-pad-y) 1.2rem; border: 0; border-radius: var(--radius-small); background: var(--button-fill); color: var(--ink); }
+    .button:hover { background: var(--button-hover); }
+    .button.primary { background: var(--primary-button); color: var(--ground); font-weight: 650; }
+    .button.primary:hover { background: var(--primary-button-hover); }
+    .button.text { background: var(--control-fill); color: var(--ink-soft); }
+    .button.text:hover { color: var(--ink); background: var(--button-fill); }
+    .icon-button { width: var(--control-height); padding: var(--control-pad-y) 0; font-size: 1.2rem; }
+    .id { color: var(--id-ink); font: var(--type-sm)/1.3 var(--font-time); white-space: nowrap; }
+    body.hide-ids .id { display: none; }
+    .page { width: min(100%, var(--page-width)); margin: 0 auto; padding: var(--space-8) var(--space-8) calc(var(--space-10) + env(safe-area-inset-bottom)); }
+    .screen { display: none; }
+    .screen.active { display: block; }
+    .page-head { display: flex; justify-content: space-between; align-items: end; gap: var(--space-5); margin-bottom: var(--space-6); }
+    .eyebrow { display: none; }
+    h1 { margin: var(--space-1) 0 0; font-size: var(--type-title); line-height: 1.16; font-weight: 590; letter-spacing: -0.045em; }
+    h2 { margin: 0; font-size: var(--type-lg); line-height: 1.3; font-weight: 570; letter-spacing: -0.02em; }
+    h3 { margin: 0; font-size: var(--type-base); font-weight: 600; }
+    .subhead { color: var(--ink-soft); margin: var(--space-2) 0 0; font-size: var(--type-sm); }
+    .page-head-actions { display: flex; gap: var(--space-2); align-items: center; }
+    .task-columns { display: grid; grid-template-columns: minmax(0, 1fr) minmax(15rem, 18rem); gap: clamp(var(--space-6), 5vw, var(--space-10)); align-items: start; }
+    .task-workspace { min-width: 0; }
+    .task-toolbar { display: flex; justify-content: space-between; gap: var(--space-3); align-items: center; border-bottom: 1px solid var(--line); }
+    .filters { display: flex; gap: var(--space-1); overflow-x: auto; scrollbar-width: none; }
+    .filter { position: relative; min-height: var(--control-height); border: 0; padding: 0 var(--space-4); color: var(--ink-soft); background: transparent; white-space: nowrap; }
+    .filter:hover { color: var(--ink); }
+    .filter.active { color: var(--ink); }
+    .filter.active::after { position: absolute; right: var(--space-3); bottom: 0; left: var(--space-3); height: 2px; background: var(--ink-soft); content: ""; }
+    .search-wrap { width: min(13rem, 34vw); min-height: var(--control-height); display: flex; align-items: center; gap: var(--space-2); border: 1px solid var(--search-border); border-radius: var(--radius-small); padding: var(--control-pad-y) 1rem; color: var(--ink-soft); }
+    .search { min-width: 0; width: 100%; border: 0; outline: 0; padding: 0; color: var(--ink); background: transparent; }
+    .search::placeholder { color: var(--ink-dim); }
+    .list-heading { min-height: 2.75rem; display: flex; align-items: center; justify-content: space-between; color: var(--ink-soft); font-size: var(--type-sm); }
+    .task-list { border-top: 0; }
+    .task-row { display: grid; grid-template-columns: 1.25rem minmax(0,1fr) auto; align-items: start; gap: var(--space-3); padding: var(--space-4) var(--space-1); }
+    .task-row:hover { background: var(--row-hover); }
+    .task-check, .child-task input { appearance: none; width: 1.2rem; height: 1.2rem; flex: 0 0 1.2rem; margin: var(--space-1) 0 0; border: 3px solid var(--check-border); border-radius: 50%; background: var(--check-fill); }
+    .task-check:checked, .child-task input:checked { border-color: var(--live); background: var(--live); box-shadow: inset 0 0 0 3px var(--check-inset); }
+    .task-copy { min-width: 0; }
+    .task-title { color: var(--ink); font-weight: 540; line-height: 1.4; }
+    .task-title.done { color: var(--ink-dim); text-decoration: line-through; }
+    .task-detail { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); margin-top: var(--space-1); color: var(--ink-dim); font-size: var(--type-sm); }
+    .due { color: var(--ink-soft); }
+    .due.soon { color: var(--live); }
+    .due.late { color: var(--second-accent); }
+    .task-action { position: relative; }
+    .task-action summary { min-width: var(--control-height); min-height: var(--control-height); display: grid; place-items: center; color: var(--ink-dim); list-style: none; cursor: pointer; }
+    .task-action summary::-webkit-details-marker { display: none; }
+    .task-action summary:hover { color: var(--ink); }
+    .action-menu { position: absolute; z-index: 2; right: 0; top: 100%; min-width: 9rem; display: grid; padding: var(--space-1); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-small); }
+    .action-menu button { min-height: var(--control-height); border: 0; padding: var(--control-pad-y) var(--space-4); background: transparent; color: var(--ink); text-align: left; }
+    .action-menu button:hover { background: var(--surface-hover); }
+    .child-task { margin: var(--space-2) 0 0 var(--space-1); padding-left: var(--space-3); border-left: 1px solid var(--line); color: var(--ink-soft); font-size: var(--type-sm); }
+    .child-task label { display: flex; align-items: center; gap: var(--space-2); }
+    .margin-log { padding-top: var(--space-1); }
+    .margin-log-head { display: flex; justify-content: space-between; align-items: baseline; padding: 0 0 var(--space-3); border-bottom: 1px solid var(--line); }
+    .margin-log-head small { color: var(--ink-dim); font-size: var(--type-xs); }
+    .live-entry { margin: var(--space-4) 0 var(--space-6); padding: 0 0 0 var(--space-4); border-left: 2px solid var(--live); }
+    .live-time { color: var(--live); font: clamp(1.35rem, 2.3vw, 1.8rem)/1.2 var(--font-time); letter-spacing: -0.06em; font-variant-numeric: tabular-nums; }
+    .live-name { margin-top: var(--space-2); font-weight: 540; }
+    .live-project { margin-top: var(--space-1); color: var(--ink-dim); font-size: var(--type-sm); }
+    .live-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-3); }
+    .live-actions .button { min-height: var(--control-height); }
+    .day-label { margin: 0 0 var(--space-3); color: var(--ink-dim); font-size: var(--type-xs); letter-spacing: 0.04em; }
+    .time-log { border-left: 1px solid var(--line); margin-left: 0.2rem; padding-left: var(--space-4); }
+    .log-entry { position: relative; padding: 0 0 var(--space-4); color: var(--ink-soft); font-size: var(--type-sm); }
+    .log-entry::before { position: absolute; top: 0.35rem; left: calc(-1 * var(--space-4) - 0.2rem); width: 0.35rem; height: 0.35rem; border-radius: 50%; background: var(--ink-dim); content: ""; }
+    .log-entry time { display: block; color: var(--ink-dim); font: var(--type-xs)/1.4 var(--font-time); }
+    .log-entry strong { display: block; margin-top: var(--space-1); color: var(--ink); font-weight: 520; }
+    .screen-switch { display: flex; gap: var(--space-2); align-items: center; border-bottom: 1px solid var(--line); margin-bottom: var(--space-5); }
+    .screen-switch button { min-height: var(--control-height); padding: 0 var(--space-4); border: 0; background: transparent; color: var(--ink-soft); position: relative; }
+    .screen-switch button:hover { color: var(--ink); }
+    .screen-switch button.active { color: var(--ink); }
+    .screen-switch button.active::after { position: absolute; right: var(--space-3); bottom: 0; left: var(--space-3); height: 2px; background: var(--ink-soft); content: ""; }
+    .entity-list { max-width: 54rem; }
+    .area-group { margin-bottom: var(--space-6); }
+    .area-heading { display: flex; gap: var(--space-2); align-items: baseline; padding: 0 0 var(--space-2); border-bottom: 1px solid var(--line-soft); color: var(--ink-soft); font-size: var(--type-sm); }
+    .area-heading strong { color: var(--ink); font-weight: 600; }
+    .area-color { color: var(--ink-soft); }
+    .entity-row { width: 100%; min-height: 3.5rem; display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-1); border: 0; background: transparent; text-align: left; }
+    .entity-row:hover { background: var(--row-hover); }
+    .entity-name { display: block; color: var(--ink); font-weight: 540; }
+    .entity-description { display: block; color: var(--ink-dim); font-size: var(--type-sm); }
+    .entity-count { color: var(--ink-dim); font-size: var(--type-sm); white-space: nowrap; }
+    .detail-back { min-height: var(--control-height); margin-bottom: var(--space-4); border: 0; padding: var(--control-pad-y) var(--space-4) var(--control-pad-y) 0; background: transparent; color: var(--ink-soft); }
+    .detail-back:hover { color: var(--ink); }
+    .detail-head { display: flex; justify-content: space-between; align-items: end; gap: var(--space-4); padding-bottom: var(--space-5); border-bottom: 1px solid var(--line); margin-bottom: var(--space-5); }
+    .detail-metadata { color: var(--ink-soft); font-size: var(--type-sm); }
+    .timer-grid { display: grid; grid-template-columns: minmax(0,1fr) minmax(17rem, 23rem); gap: clamp(var(--space-6), 8vw, var(--space-10)); align-items: start; }
+    .timer-main { padding-top: var(--space-2); }
+    .timer-label { color: var(--ink-dim); font-size: var(--type-xs); letter-spacing: 0.05em; }
+    .timer-display { margin: var(--space-3) 0 var(--space-4); color: var(--live); font: clamp(3rem, 8vw, 5rem)/1.1 var(--font-time); letter-spacing: -0.09em; font-variant-numeric: tabular-nums; }
+    .timer-task { padding-left: var(--space-4); border-left: 2px solid var(--live); }
+    .timer-task strong { display: block; font-size: var(--type-lg); font-weight: 560; }
+    .timer-task span { color: var(--ink-soft); }
+    .timer-actions { display: flex; gap: var(--space-2); flex-wrap: wrap; margin-top: var(--space-5); }
+    .timer-select { display: flex; gap: var(--space-2); margin: var(--space-3) 0 var(--space-6); }
+    .timer-select select, .field input, .field textarea, .field select { min-width: 0; width: 100%; min-height: var(--control-height); border: 0; border-radius: var(--radius-small); padding: var(--control-pad-y) 1rem; color: var(--ink); background: var(--surface); }
+    .timer-select select { flex: 1; }
+    .recent-title { padding-bottom: var(--space-2); border-bottom: 1px solid var(--line); color: var(--ink-soft); font-size: var(--type-sm); }
+    .recent-entry { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: var(--space-3); padding: var(--space-3) 0; border-bottom: 1px solid var(--line-soft); }
+    .recent-entry strong { display: block; font-size: var(--type-sm); font-weight: 540; }
+    .recent-entry small { color: var(--ink-dim); }
+    .recent-entry time { color: var(--ink-dim); font: var(--type-xs)/1.4 var(--font-time); white-space: nowrap; }
+    .empty { padding: var(--space-6) var(--space-1); color: var(--ink-dim); }
+    dialog { width: min(31rem, calc(100% - var(--space-6))); max-height: min(90dvh, 45rem); overflow: auto; padding: var(--space-5); border: 1px solid var(--line); border-radius: var(--radius-medium); background: var(--surface); color: var(--ink); }
+    dialog::backdrop { background: var(--backdrop); }
+    .dialog-head { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); margin-bottom: var(--space-5); }
+    .dialog-close { width: var(--control-height); height: var(--control-height); border: 0; border-radius: var(--radius-small); background: var(--button-fill); color: var(--ink-soft); font-size: var(--type-lg); }
+    .field { display: grid; gap: var(--space-2); margin-bottom: var(--space-4); }
+    .field label { color: var(--ink-soft); font-size: var(--type-sm); }
+    .field textarea { min-height: 5rem; resize: vertical; }
+    .dialog-actions { display: flex; justify-content: flex-end; gap: var(--space-2); margin-top: var(--space-5); }
+    .toast { position: fixed; z-index: 8; left: 50%; bottom: calc(var(--space-5) + env(safe-area-inset-bottom)); transform: translate(-50%, var(--space-2)); opacity: 0; pointer-events: none; padding: var(--space-2) var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-small); background: var(--surface); color: var(--ink); transition: opacity 140ms ease, transform 140ms ease; }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+    .mobile-nav { display: none; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+    @media (max-width: 920px) {
+      :root { --rail-width: 11rem; }
+      .topbar { padding: 0 var(--space-5); }
+      .page { padding-right: var(--space-5); padding-left: var(--space-5); }
+      .task-columns { grid-template-columns: minmax(0,1fr) minmax(13rem, 15rem); gap: var(--space-6); }
+    }
+    @media (max-width: 700px) {
+      .app { display: block; padding-bottom: calc(4.2rem + env(safe-area-inset-bottom)); }
+      .rail { display: none; }
+      .topbar { height: 3.5rem; padding: 0 var(--space-4); }
+      .top-actions { gap: var(--space-2); }
+      .sample-flag { display: none; }
+      .mobile-sample { display: block; padding: var(--space-2) var(--space-4) 0; }
+      .page { padding: var(--space-6) var(--space-4) var(--space-8); }
+      .task-columns, .timer-grid { grid-template-columns: minmax(0,1fr); gap: var(--space-6); }
+      .margin-log { padding-top: var(--space-4); border-top: 1px solid var(--line); }
+      .live-entry { margin-bottom: var(--space-4); }
+      .time-log { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: var(--space-3); border: 0; margin: 0; padding: 0; }
+      .log-entry { padding: 0; }
+      .log-entry::before { display: none; }
+      .page-head { align-items: start; }
+      .mobile-nav { position: fixed; z-index: 5; right: 0; bottom: 0; left: 0; display: grid; grid-template-columns: repeat(3,1fr); padding: var(--space-1) var(--space-2) calc(var(--space-1) + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: var(--nav-backdrop); }
+      .mobile-nav button { min-height: var(--control-height); padding: var(--control-pad-y) var(--space-4); border: 0; background: transparent; color: var(--ink-dim); }
+      .mobile-nav button.active { color: var(--ink); box-shadow: inset 0 2px var(--ink-soft); }
+      .mobile-nav .id { display: block; }
+      .search-wrap { width: min(10rem, 40vw); }
+    }
+    @media (max-width: 420px) {
+      :root { --space-8: 1.5rem; }
+      .topbar { padding: 0 var(--space-3); }
+      .page { padding: var(--space-5) var(--space-3) var(--space-6); }
+      .page-head { gap: var(--space-2); }
+      .page-head-actions .button.text { display: none; }
+      .task-toolbar { align-items: stretch; flex-direction: column-reverse; padding-bottom: var(--space-2); }
+      .search-wrap { width: 100%; }
+      .filters { margin: 0 calc(-1 * var(--space-2)); }
+      .time-log { grid-template-columns: 1fr; }
+      .log-entry { display: grid; grid-template-columns: 3.5rem minmax(0,1fr); column-gap: var(--space-2); }
+      .log-entry time { grid-row: span 2; }
+      .log-entry strong { margin: 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="rail" aria-label="Workspace navigation">
+      <div class="wordmark">memento mori <span class="id">S0-A</span></div>
+      <div class="rail-date"><strong>Monday 14</strong><span>December 2026 <span class="id">S0-B</span></span></div>
+      <nav class="nav-group" aria-label="Workspace">
+        <div class="nav-label">Work</div>
+        <button class="nav-button active" data-filter-nav="Today" data-screen="tasks"><span class="nav-letter">T</span>Today <span class="nav-count" data-count="Today">4</span></button>
+        <button class="nav-button" data-filter-nav="Inbox" data-screen="tasks"><span class="nav-letter">I</span>Inbox <span class="nav-count" data-count="Inbox">3</span></button>
+        <button class="nav-button" data-filter-nav="All" data-screen="tasks"><span class="nav-letter">A</span>All tasks</button>
+        <button class="nav-button" data-screen="time"><span class="nav-letter">H</span>Time</button>
+      </nav>
+      <nav class="nav-group" aria-label="Organization">
+        <div class="nav-label">Organize</div>
+        <button class="nav-button" data-screen="projects"><span class="nav-letter">P</span>Projects &amp; areas</button>
+      </nav>
+      <div class="rail-bottom">
+        <div class="sample-note">Sample data <span class="id">S0-E</span></div>
+      </div>
+    </aside>
+    <main class="main">
+      <header class="topbar">
+        <div class="crumb" id="breadcrumb">Today <span class="id">S1</span> <span class="id">S0-F</span></div>
+        <div class="top-actions"><span class="sample-flag">Sample data</span><label class="ids-control"><input id="idToggle" type="checkbox" checked> IDs</label><button class="button primary icon-button" data-open-task aria-label="New task" title="New task">+</button></div>
+      </header>
+      <div class="mobile-sample">Sample data · changes are temporary</div>
+      <div class="page">
+        <section class="screen active" id="screen-tasks" aria-labelledby="tasks-title">
+          <header class="page-head">
+            <div><div class="eyebrow" id="taskEyebrow">Monday · December 14</div><h1 id="tasks-title">Today <span class="id">S1-A</span></h1><p class="subhead"><span id="todaySummary">4 open tasks due today</span> <span class="id">S1-B</span></p></div>
+            <div class="page-head-actions"><button class="button text" data-screen="time">View time log</button></div>
+          </header>
+          <div class="task-columns">
+            <section class="task-workspace" aria-label="Task list">
+              <div class="task-toolbar">
+                <div class="filters" role="tablist" aria-label="Task collection">
+                  <button class="filter active" role="tab" aria-selected="true" data-filter="Today">Today <span class="id">S1-C1</span></button>
+                  <button class="filter" role="tab" aria-selected="false" data-filter="Inbox">Inbox</button>
+                  <button class="filter" role="tab" aria-selected="false" data-filter="All">All</button>
+                  <button class="filter" role="tab" aria-selected="false" data-filter="Completed">Done</button>
+                  <button class="filter" role="tab" aria-selected="false" data-filter="Trash">Trash</button>
+                </div>
+                <label class="search-wrap"><span aria-hidden="true">S</span><input class="search" id="taskSearch" type="search" aria-label="Search tasks" placeholder="Find a task"></label>
+              </div>
+              <div class="list-heading"><span id="listHeading">Today</span><span><span class="id">S1-C</span> <span class="id">S1-C2</span></span></div>
+              <div class="task-list" id="taskList" aria-live="polite"></div>
+            </section>
+            <aside class="margin-log" aria-label="Today’s time log">
+              <div class="margin-log-head"><h2>Time log <span class="id">S1-D</span></h2><small>Today</small></div>
+              <div class="live-entry">
+                <div class="live-time" id="miniClock">00:24:18</div>
+                <div class="live-name" id="miniTask">Review interview notes</div>
+                <div class="live-project" id="miniProject">Field guide · Studio</div>
+                <div class="live-actions"><button class="button primary" id="miniStop">Stop</button><button class="button text" data-screen="time">Switch</button></div>
+              </div>
+              <p class="day-label">Recent <span class="id">S1-D1</span></p>
+              <div class="time-log" id="dayLog">
+                <div class="log-entry"><time>09:10</time><strong>Weekly planning</strong></div>
+                <div class="log-entry"><time>08:30</time><strong>Breakfast and cleanup</strong></div>
+                <div class="log-entry"><time>08:15</time><strong>Other</strong></div>
+              </div>
+            </aside>
+          </div>
+        </section>
+        <section class="screen" id="screen-projects" aria-labelledby="projects-title">
+          <header class="page-head">
+            <div><div class="eyebrow">Organization</div><h1 id="projects-title">Projects &amp; areas <span class="id">S2-A</span></h1><p class="subhead">5 projects · 4 areas</p></div>
+            <div class="page-head-actions"><button class="button primary" id="newEntity">+ Project</button></div>
+          </header>
+          <div class="screen-switch" role="tablist" aria-label="Show projects or areas"><button class="active" role="tab" aria-selected="true" data-entity="projects">Projects <span class="id">S2-B</span></button><button role="tab" aria-selected="false" data-entity="areas">Areas</button></div>
+          <div id="entityList" class="entity-list"></div>
+          <div id="entityDetail" hidden></div>
+        </section>
+        <section class="screen" id="screen-time" aria-labelledby="time-title">
+          <header class="page-head">
+            <div><div class="eyebrow">Time</div><h1 id="time-title">Time <span class="id">S3-A</span></h1><p class="subhead">Today · 2h 18m tracked</p></div>
+            <div class="page-head-actions"><button class="button" id="manualEntry">+ Past time</button></div>
+          </header>
+          <div class="timer-grid">
+            <section class="timer-main">
+              <div class="timer-label">Running <span class="id">S3-B</span></div>
+              <div class="timer-display" id="mainClock">00:24:18</div>
+              <div class="timer-task"><strong id="currentTask">Review interview notes</strong><span id="currentProject">Field guide · Studio</span></div>
+              <div class="timer-actions"><button class="button primary" id="stopTimer">Stop</button></div>
+            </section>
+            <aside>
+              <h2>Switch task <span class="id">S3-C</span></h2>
+              <div class="timer-select"><select id="timerTask" aria-label="Choose a task"><option>Review interview notes</option><option>Send revised estimate to Mira</option><option>Write the field guide intro</option><option>Plan next week’s meals</option></select><button class="button" id="startSelected">Start</button></div>
+              <div class="recent-title">Recent entries <span class="id">S3-D</span></div>
+              <div class="recent-list" id="recentList">
+                <div class="recent-entry"><div><strong>Weekly planning</strong><small>Personal</small></div><time>09:10–09:42</time></div>
+                <div class="recent-entry"><div><strong>Breakfast and cleanup</strong><small>Other</small></div><time>08:30–09:10</time></div>
+                <div class="recent-entry"><div><strong>Fix invoice export</strong><small>Billing · Work</small></div><time>Yesterday · 1h 12m</time></div>
+              </div>
+            </aside>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+  <nav class="mobile-nav" aria-label="Primary navigation">
+    <button class="active" data-screen="tasks">Tasks <span class="id">S0-G1</span><span class="id">S0-G</span></button><button data-screen="time">Time <span class="id">S0-G2</span></button><button data-screen="projects">Projects <span class="id">S0-G3</span></button>
+  </nav>
+  <dialog id="taskDialog" aria-labelledby="taskDialogTitle"><form id="taskForm"><div class="dialog-head"><h2 id="taskDialogTitle">New task <span class="id">S4</span></h2><button class="dialog-close" type="button" data-close="taskDialog" aria-label="Close">×</button></div><div class="field"><label for="taskName">Task name</label><input id="taskName" name="title" required placeholder="What needs doing?"></div><div class="field"><label for="taskLocation">Add to</label><select id="taskLocation" name="location"><option>Inbox</option><option>Field guide · Studio</option><option>Billing · Work</option><option>Website refresh · Studio</option><option>Life admin · Personal</option></select></div><div class="field"><label for="taskNote">Note <span class="optional">optional</span></label><textarea id="taskNote" name="note" placeholder="Context or checklist"></textarea></div><div class="dialog-actions"><button type="button" class="button" data-close="taskDialog">Cancel</button><button class="button primary" type="submit">Create task</button></div></form></dialog>
+  <dialog id="entityDialog" aria-labelledby="entityDialogTitle"><form id="entityForm"><div class="dialog-head"><h2 id="entityDialogTitle">New project <span class="id">S2-F</span></h2><button class="dialog-close" type="button" data-close="entityDialog" aria-label="Close">×</button></div><div class="field"><label for="entityName">Name</label><input id="entityName" name="name" required></div><div class="field" id="entityAreaField"><label for="entityArea">Area</label><select id="entityArea" name="area"><option>Studio</option><option>Work</option><option>Personal</option><option>Learning</option></select></div><div class="field"><label for="entityDescription">Notes</label><textarea id="entityDescription" name="description" placeholder="What belongs here?"></textarea></div><div class="dialog-actions"><button type="button" class="button" data-close="entityDialog">Cancel</button><button class="button primary" type="submit">Create</button></div></form></dialog>
+  <dialog id="timeDialog" aria-labelledby="timeDialogTitle"><form id="timeForm"><div class="dialog-head"><h2 id="timeDialogTitle">Add past time <span class="id">S5</span></h2><button class="dialog-close" type="button" data-close="timeDialog" aria-label="Close">×</button></div><div class="field"><label for="timeTitle">What did you work on?</label><input id="timeTitle" name="title" required></div><div class="field"><label for="timeDuration">Duration, hours:minutes</label><input id="timeDuration" name="duration" required value="00:45" pattern="[0-9]{1,2}:[0-5][0-9]"></div><div class="dialog-actions"><button type="button" class="button" data-close="timeDialog">Cancel</button><button class="button primary" type="submit">Add entry</button></div></form></dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <footer class="sr-only">Sample data for design review.</footer>
+  <script>
+    const tasks = [
+      { title: "Review interview notes", project: "Field guide", area: "Studio", due: "Now", status: "open", note: "Pull the three recurring themes into the draft." },
+      { title: "Send revised estimate to Mira", project: "Billing", area: "Work", due: "11:30", status: "open", note: "Include the two day-rate options." },
+      { title: "Write the field guide intro", project: "Field guide", area: "Studio", due: "Today", status: "open", note: "Keep it under 250 words; start with the walk along the coast.", child: { title: "Find the opening quote", done: false } },
+      { title: "Pick up groceries", project: "Life admin", area: "Personal", due: "17:00", status: "open", note: "Oats, lemons, coffee, and something for dinner." },
+      { title: "Book annual eye exam", project: "Inbox", area: "", due: "Tomorrow", status: "open", note: "Ask for the earliest appointment." },
+      { title: "Confirm print proof colors", project: "Website refresh", area: "Studio", due: "Friday", status: "open", note: "Compare the warm gray against the paper sample." },
+      { title: "Plan next week’s meals", project: "Life admin", area: "Personal", due: "Today", status: "open", note: "Three dinners, one big lunch prep." },
+      { title: "Drop winter coat at the tailor", project: "Inbox", area: "", due: "", status: "open", note: "Ask for the loose button to be replaced." },
+      { title: "Return library book", project: "Inbox", area: "", due: "Thursday", status: "open", note: "The renewal ends this week." },
+      { title: "Renew library card", project: "Inbox", area: "", due: "", status: "done", note: "" },
+      { title: "Replace desk lamp bulb", project: "Inbox", area: "", due: "", status: "trash", note: "" }
+    ];
+    const projects = [
+      { name: "Field guide", area: "Studio", note: "A small guide to the north coast" },
+      { name: "Website refresh", area: "Studio", note: "A quieter home for the studio’s work" },
+      { name: "Billing", area: "Work", note: "Invoices, estimates, and monthly close" },
+      { name: "Life admin", area: "Personal", note: "Home, health, and daily life" },
+      { name: "Reading list", area: "Learning", note: "Books and essays to return to" }
+    ];
+    const areas = [
+      { name: "Studio", color: "studio", note: "Independent design and writing work" },
+      { name: "Work", color: "work", note: "Client work and studio operations" },
+      { name: "Personal", color: "personal", note: "Home, health, and daily life" },
+      { name: "Learning", color: "learning", note: "Reading and things to practice" }
+    ];
+    let filter = "Today", currentScreen = "tasks", entityMode = "projects", selectedEntity = null, elapsed = 1458, clockStart = Date.now(), currentStartedAt = new Date(Date.now() - 1458 * 1000), toastTimer;
+    const taskList = document.getElementById("taskList");
+    const $ = (id) => document.getElementById(id);
+    const escapeHtml = (value) => String(value).replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
+    function announce(message) { const el = $("toast"); el.textContent = message; el.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove("show"), 2000); }
+    function getAreaClass(area) { return ({ Studio: "studio", Work: "work", Personal: "personal", Learning: "learning" })[area] || "studio"; }
+    function taskMatchesFilter(task) {
+      if (filter === "All") return task.status !== "trash";
+      if (filter === "Inbox") return task.project === "Inbox" && task.status === "open";
+      if (filter === "Completed") return task.status === "done";
+      if (filter === "Trash") return task.status === "trash";
+      return task.status === "open" && ["Now", "11:30", "Today", "17:00"].includes(task.due);
+    }
+    function renderTasks() {
+      const query = $("taskSearch").value.trim().toLowerCase();
+      const shown = tasks.filter(task => taskMatchesFilter(task) && `${task.title} ${task.project} ${task.note}`.toLowerCase().includes(query));
+      const todayCount = tasks.filter(task => task.status === "open" && ["Now", "11:30", "Today", "17:00"].includes(task.due)).length;
+      const inboxCount = tasks.filter(task => task.project === "Inbox" && task.status === "open").length;
+      const taskHeading = ({ Today: "Today", Inbox: "Inbox", All: "All tasks", Completed: "Completed", Trash: "Trash" })[filter];
+      $("tasks-title").textContent = taskHeading;
+      $("taskEyebrow").firstChild.textContent = filter === "Today" ? "MONDAY · DECEMBER 14 " : "TASK COLLECTION ";
+      $("todaySummary").textContent = filter === "Today" ? `${todayCount} open ${todayCount === 1 ? "task" : "tasks"} due today` : `${shown.length} ${shown.length === 1 ? "task" : "tasks"}`;
+      document.querySelector('[data-count="Today"]').textContent = todayCount;
+      document.querySelector('[data-count="Inbox"]').textContent = inboxCount;
+      $("listHeading").textContent = `${filter}${shown.length ? ` · ${shown.length} ${shown.length === 1 ? "task" : "tasks"}` : ""}`;
+      if (currentScreen === "tasks") $("breadcrumb").innerHTML = `${taskHeading} <span class="id">S1</span> <span class="id">S0-F</span>`;
+      taskList.innerHTML = shown.length ? shown.map(task => {
+        const index = tasks.indexOf(task);
+        const dueClass = task.due === "Now" ? "soon" : task.due === "11:30" ? "late" : "";
+        const actionText = task.status === "trash" ? "Restore task" : "Move to Trash";
+        return `<article class="task-row" data-id="S1-E${index + 1}"><input class="task-check" type="checkbox" data-complete="${index}" aria-label="Complete ${escapeHtml(task.title)}" ${task.status === "done" ? "checked" : ""} ${task.status === "trash" ? "disabled" : ""}><div class="task-copy"><div class="task-title ${task.status === "done" ? "done" : ""}">${escapeHtml(task.title)} <span class="id">S1-E${index + 1}</span></div><div class="task-detail"><span class="area-color ${getAreaClass(task.area)}">${escapeHtml(task.project)}${task.area ? ` · ${escapeHtml(task.area)}` : ""}</span>${task.due ? `<span class="due ${dueClass}">${escapeHtml(task.due)}</span>` : ""}${task.note ? `<span>${escapeHtml(task.note)}</span>` : ""}</div>${task.child ? `<div class="child-task"><label><input type="checkbox" data-child="${index}" ${task.child.done ? "checked" : ""}>${escapeHtml(task.child.title)}</label></div>` : ""}</div><details class="task-action"><summary aria-label="Actions for ${escapeHtml(task.title)}">···</summary><div class="action-menu"><button type="button" data-task-action="${index}">${actionText}</button></div></details></article>`;
+      }).join("") : `<div class="empty">No tasks in ${escapeHtml(filter.toLowerCase())}.</div>`;
+      taskList.querySelectorAll("[data-complete]").forEach(input => input.addEventListener("change", () => { const task = tasks[+input.dataset.complete]; task.status = input.checked ? "done" : "open"; renderTasks(); }));
+      taskList.querySelectorAll("[data-child]").forEach(input => input.addEventListener("change", () => { tasks[+input.dataset.child].child.done = input.checked; }));
+      taskList.querySelectorAll("[data-task-action]").forEach(button => button.addEventListener("click", () => { const task = tasks[+button.dataset.taskAction]; task.status = task.status === "trash" ? "open" : "trash"; renderTasks(); announce(task.status === "trash" ? "Moved to Trash" : "Task restored"); }));
+    }
+    function setFilter(value) {
+      filter = value;
+      document.querySelectorAll(".filter").forEach(button => { const active = button.dataset.filter === value; button.classList.toggle("active", active); button.setAttribute("aria-selected", String(active)); });
+      updateNavigation();
+      renderTasks();
+    }
+    function updateNavigation() {
+      document.querySelectorAll(".nav-button[data-screen]").forEach(button => {
+        const matchesView = button.dataset.filterNav ? button.dataset.filterNav === filter : currentScreen !== "tasks" || filter === "Today";
+        button.classList.toggle("active", button.dataset.screen === currentScreen && matchesView);
+      });
+      document.querySelectorAll(".mobile-nav [data-screen]").forEach(button => button.classList.toggle("active", button.dataset.screen === currentScreen));
+    }
+    function navigate(screen) {
+      currentScreen = screen;
+      document.querySelectorAll(".screen").forEach(section => section.classList.toggle("active", section.id === `screen-${screen}`));
+      updateNavigation();
+      const labels = { tasks: ({ Today: "Today", Inbox: "Inbox", All: "All tasks", Completed: "Completed", Trash: "Trash" })[filter], projects: "Projects & areas", time: "Time" };
+      $("breadcrumb").innerHTML = `${labels[screen]} <span class="id">${screen === "tasks" ? "S1" : screen === "projects" ? "S2" : "S3"}</span> <span class="id">S0-F</span>`;
+      if (screen === "projects") renderEntities();
+    }
+    document.querySelectorAll("[data-screen]").forEach(button => button.addEventListener("click", () => navigate(button.dataset.screen)));
+    document.querySelectorAll("[data-filter]").forEach(button => button.addEventListener("click", () => setFilter(button.dataset.filter)));
+    document.querySelectorAll("[data-filter-nav]").forEach(button => button.addEventListener("click", () => { setFilter(button.dataset.filterNav); navigate("tasks"); }));
+    $("taskSearch").addEventListener("input", renderTasks);
+    $("idToggle").addEventListener("change", event => document.body.classList.toggle("hide-ids", !event.target.checked));
+    document.querySelectorAll("[data-open-task]").forEach(button => button.addEventListener("click", () => $("taskDialog").showModal()));
+    document.querySelectorAll("[data-close]").forEach(button => button.addEventListener("click", () => $(button.dataset.close).close()));
+    [["taskDialog", "taskForm"], ["entityDialog", "entityForm"], ["timeDialog", "timeForm"]].forEach(([dialogId, formId]) => $(dialogId).addEventListener("close", () => $(formId).reset()));
+    $("taskForm").addEventListener("submit", event => {
+      event.preventDefault();
+      const form = new FormData(event.currentTarget), location = form.get("location").toString().split(" · ");
+      tasks.unshift({ title: form.get("title").toString().trim(), project: location[0], area: location[1] || "", due: "Today", status: "open", note: form.get("note").toString() });
+      event.currentTarget.closest("dialog").close(); event.currentTarget.reset(); setFilter("Today"); navigate("tasks"); announce("Task added");
+    });
+    document.querySelectorAll("[data-entity]").forEach(button => button.addEventListener("click", () => {
+      entityMode = button.dataset.entity; selectedEntity = null;
+      document.querySelectorAll("[data-entity]").forEach(tab => { const active = tab === button; tab.classList.toggle("active", active); tab.setAttribute("aria-selected", String(active)); });
+      $("newEntity").textContent = `New ${entityMode === "areas" ? "area" : "project"}`; renderEntities();
+    }));
+    function renderEntities() {
+      const list = $("entityList"), detail = $("entityDetail");
+      if (selectedEntity) {
+        $("screen-projects").querySelector(".page-head").hidden = true;
+        $("screen-projects").querySelector(".screen-switch").hidden = true;
+        list.hidden = true; detail.hidden = false;
+        const isProject = entityMode === "projects", linkedTasks = tasks.filter(task => task.project === selectedEntity.name && task.status === "open");
+        detail.innerHTML = `<button class="detail-back" id="detailBack">← All ${isProject ? "projects" : "areas"}</button><header class="detail-head"><div><div class="eyebrow">${isProject ? escapeHtml(selectedEntity.area) : "AREA"} <span class="id">S2-D</span></div><h1>${escapeHtml(selectedEntity.name)}</h1><p class="subhead">${escapeHtml(selectedEntity.note || "")}</p></div><span class="detail-metadata">${isProject ? `${linkedTasks.length} open tasks` : `${projects.filter(p => p.area === selectedEntity.name).length} projects`}</span></header>${isProject ? `<div class="list-heading">OPEN TASKS <span class="id">S2-E</span></div><div class="entity-list">${linkedTasks.map((task,i) => `<div class="entity-row"><span><span class="entity-name">${escapeHtml(task.title)}</span><span class="entity-description">${escapeHtml(selectedEntity.name)} · open</span></span><span class="entity-count">${escapeHtml(task.due || "No date")}</span></div>`).join("") || `<div class="empty">No linked tasks yet.</div>`}</div>` : `<div class="list-heading">PROJECTS <span class="id">S2-E</span></div><div class="entity-list">${projects.filter(project => project.area === selectedEntity.name).map(project => `<button class="entity-row" data-open-project="${escapeHtml(project.name)}"><span><span class="entity-name">${escapeHtml(project.name)}</span><span class="entity-description">${escapeHtml(project.note)}</span></span><span class="entity-count">${tasks.filter(t => t.project === project.name && t.status === "open").length} open</span></button>`).join("") || `<div class="empty">No projects in this area yet.</div>`}</div>`}`;
+        $("detailBack").addEventListener("click", () => { selectedEntity = null; renderEntities(); });
+        detail.querySelectorAll("[data-open-project]").forEach(button => button.addEventListener("click", () => { selectedEntity = projects.find(project => project.name === button.dataset.openProject); entityMode = "projects"; renderEntities(); }));
+        return;
+      }
+      $("screen-projects").querySelector(".page-head").hidden = false;
+      $("screen-projects").querySelector(".screen-switch").hidden = false;
+      detail.hidden = true; list.hidden = false;
+      if (entityMode === "areas") {
+        list.innerHTML = areas.map((area,i) => `<section class="area-group"><h2 class="area-heading"><span class="area-color ${area.color}">●</span><strong>${escapeHtml(area.name)}</strong><span class="id">S2-C${i + 1}</span></h2><button class="entity-row" data-open-area="${escapeHtml(area.name)}"><span class="entity-description">${escapeHtml(area.note)}</span><span class="entity-count">${projects.filter(project => project.area === area.name).length} projects</span></button></section>`).join("");
+      } else {
+        list.innerHTML = areas.map((area, areaIndex) => {
+          const entries = projects.filter(project => project.area === area.name);
+          if (!entries.length) return "";
+          return `<section class="area-group"><h2 class="area-heading"><span class="area-color ${area.color}">●</span><strong>${escapeHtml(area.name)}</strong><span class="id">S2-C${areaIndex + 1}</span></h2>${entries.map((project, projectIndex) => `<button class="entity-row" data-open-project="${escapeHtml(project.name)}"><span><span class="entity-name">${escapeHtml(project.name)} <span class="id">S2-C${areaIndex + 1}.${projectIndex + 1}</span></span><span class="entity-description">${escapeHtml(project.note)}</span></span><span class="entity-count">${tasks.filter(task => task.project === project.name && task.status === "open").length} open</span></button>`).join("")}</section>`;
+        }).join("");
+      }
+      list.querySelectorAll("[data-open-project]").forEach(button => button.addEventListener("click", () => { selectedEntity = projects.find(project => project.name === button.dataset.openProject); entityMode = "projects"; renderEntities(); }));
+      list.querySelectorAll("[data-open-area]").forEach(button => button.addEventListener("click", () => { selectedEntity = areas.find(area => area.name === button.dataset.openArea); renderEntities(); }));
+    }
+    $("newEntity").addEventListener("click", () => {
+      $("entityDialogTitle").innerHTML = `New ${entityMode === "areas" ? "area" : "project"} <span class="id">S2-F</span>`;
+      $("entityAreaField").hidden = entityMode === "areas";
+      $("entityDialog").showModal(); $("entityName").focus();
+    });
+    $("entityForm").addEventListener("submit", event => {
+      event.preventDefault(); const form = new FormData(event.currentTarget), name = form.get("name").toString().trim(), note = form.get("description").toString().trim();
+      if (entityMode === "areas") areas.push({ name, note, color: "studio" });
+      else projects.push({ name, area: form.get("area").toString(), note });
+      event.currentTarget.closest("dialog").close(); event.currentTarget.reset(); renderEntities(); announce(`${entityMode === "areas" ? "Area" : "Project"} created`);
+    });
+    function formatClock(seconds) { return [Math.floor(seconds / 3600), Math.floor(seconds / 60) % 60, seconds % 60].map(part => String(part).padStart(2, "0")).join(":"); }
+    function updateClock() { const current = elapsed + Math.floor((Date.now() - clockStart) / 1000); $("mainClock").textContent = formatClock(current); $("miniClock").textContent = formatClock(current); }
+    function formatDuration(seconds) { const hours = Math.floor(seconds / 3600), minutes = Math.floor(seconds / 60) % 60; return hours ? `${hours}h ${minutes}m` : `${minutes}m`; }
+    function recordCurrentEntry() {
+      const title = $("currentTask").textContent;
+      if (title === "Other" && $("currentProject").textContent === "Unassigned time") return;
+      const seconds = elapsed + Math.floor((Date.now() - clockStart) / 1000), now = new Date();
+      const formatTime = date => new Intl.DateTimeFormat(undefined, { hour: "2-digit", minute: "2-digit", hour12: false }).format(date);
+      const start = formatTime(currentStartedAt), end = formatTime(now), location = $("currentProject").textContent;
+      const recent = document.createElement("div"); recent.className = "recent-entry";
+      const details = document.createElement("div"), name = document.createElement("strong"), area = document.createElement("small"), time = document.createElement("time");
+      name.textContent = title; area.textContent = location; time.textContent = `${formatDuration(seconds)} · today`;
+      details.append(name, area); recent.append(details, time); $("recentList").prepend(recent);
+      const dayEntry = document.createElement("div"); dayEntry.className = "log-entry";
+      const stamp = document.createElement("time"), label = document.createElement("strong"); stamp.textContent = start; label.textContent = title;
+      dayEntry.append(stamp, label); $("dayLog").prepend(dayEntry);
+      currentStartedAt = now;
+    }
+    function startTask() {
+      recordCurrentEntry();
+      const title = $("timerTask").value, task = tasks.find(item => item.title === title);
+      $("currentTask").textContent = title; $("miniTask").textContent = title;
+      const location = task ? `${task.project}${task.area ? ` · ${task.area}` : ""}` : "Inbox";
+      $("currentProject").textContent = location; $("miniProject").textContent = location;
+      elapsed = 0; clockStart = Date.now(); currentStartedAt = new Date(); updateClock(); announce("Timer switched");
+    }
+    $("startSelected").addEventListener("click", startTask);
+    function stopToOther() { recordCurrentEntry(); $("currentTask").textContent = "Other"; $("miniTask").textContent = "Other"; $("currentProject").textContent = "Unassigned time"; $("miniProject").textContent = "Unassigned time"; elapsed = 0; clockStart = Date.now(); currentStartedAt = new Date(); updateClock(); announce("Other time is running"); }
+    $("stopTimer").addEventListener("click", stopToOther); $("miniStop").addEventListener("click", stopToOther);
+    $("manualEntry").addEventListener("click", () => $("timeDialog").showModal());
+    $("timeForm").addEventListener("submit", event => {
+      event.preventDefault(); const form = new FormData(event.currentTarget), row = document.createElement("div"); row.className = "recent-entry";
+      row.innerHTML = `<div><strong>${escapeHtml(form.get("title").toString())}</strong><small>Manual entry</small></div><time>${escapeHtml(form.get("duration").toString())} · today</time>`;
+      $("recentList").prepend(row);
+      const logEntry = document.createElement("div"); logEntry.className = "log-entry";
+      const stamp = document.createElement("time"), label = document.createElement("strong"); stamp.textContent = "Manual"; label.textContent = form.get("title").toString(); logEntry.append(stamp, label); $("dayLog").prepend(logEntry);
+      $("timeDialog").close(); announce("Time entry added");
+    });
+    renderTasks(); renderEntities(); updateClock(); setInterval(updateClock, 1000);
+  </script>
+</body>
+</html>
