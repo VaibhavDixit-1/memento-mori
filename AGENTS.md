@@ -14,7 +14,7 @@ Plain files in one synced folder are the source of truth. No backend.
 - **Keep project guidance current.** Treat `AGENTS.md`, everything under `.agents/` and `docs/`, and `CHANGELOG.md` as working project files. Update them when implementation or decisions change, and revise or remove immature AI-generated guidance when it no longer fits. Do not preserve wording just because it is already documented.
 - **Keep product copy personal and useful.** Avoid generic marketing or reassurance copy such as “Your files stay yours”; this is a personal app and its interface should focus on useful actions and information.
 - **Keep appearance theming simple.** Centralize the main visual choices in a small set of CSS variables so a future in-app theme editor can be built without exposing a large collection of individual controls. This is a future direction, not a current feature requirement.
-- **Dependencies**: Add well-maintained npm packages, Rust crates, or official Tauri plugins when useful without stopping to ask. Avoid bloated UI frameworks (see `docs/DESIGN.md`).
+- **Dependencies**: Add well-maintained npm packages, Rust crates, or official Tauri plugins when useful without stopping to ask. Avoid bloated UI frameworks; shadcn-svelte is permitted as a source generator for local components, not as a runtime component library (see `docs/DESIGN.md` and UI Components).
 - **Ambiguities**: Follow settled decisions in `docs/SPEC.md` and `docs/FORMAT.md`. For minor unspecified UI/implementation details, pick a sensible default, implement it, and mention it in your summary. Only stop to ask on major product forks or conflicting specs.
 - **No migration/legacy code**: App is built from scratch. Exception: when rewriting user data files, always preserve unknown fields (`docs/FORMAT.md`).
 
@@ -37,6 +37,13 @@ Plain files in one synced folder are the source of truth. No backend.
 - **Modules**: Features live under `src/modules/<name>/`, auto-loaded by the core. Modules read other modules' data through `ctx` lookups by ID, not direct cross-module imports.
 - **Formats**: Any change to user file formats/layouts must update `docs/FORMAT.md` in the same commit (see `format-change` skill).
 
+## UI Components
+- Use shadcn-svelte as the source generator for shared UI components. It is the selected component approach, not a reason to add a large runtime UI framework. Generated components live in `src/lib/components/ui/` and can be edited to match `docs/DESIGN.md`.
+- Add only the components needed with `pnpm dlx shadcn-svelte@latest add <component>`. Do not paste registry snippets or add the entire component catalog. Check `components.json` and the existing UI folder first.
+- Use Tailwind CSS v4 for component variants and routine layout. It is configured through `@tailwindcss/vite` and `src/routes/layout.css`. Keep the shared palette and shape tokens in CSS variables; customize generated defaults to those tokens instead of adding one-off colors or spacing.
+- Import only what a screen uses: named imports for single components (for example, `Button` or `Input`), namespace imports for compound components (for example, `Dialog`), and only the Phosphor icons used. Follow the icon library in `components.json`.
+- Read `.agents/skills/shadcn-svelte/SKILL.md` when adding or composing these components; use its project aliases and Svelte 5 patterns.
+
 ## Verification
 - Run the `verify` skill (`.agents/skills/verify/SKILL.md`) before reporting work as done. Report honestly what passed, failed, or could not run (e.g., Android device build).
 
@@ -47,7 +54,7 @@ Plain files in one synced folder are the source of truth. No backend.
 - **Module & storage architecture**: `docs/ARCHITECTURE.md`
 - **UI design & style**: `docs/DESIGN.md`
 - **Milestones & prompts**: `docs/plans/` and `docs/prompts/`
-- **Agent skills**: `.agents/skills/` (`verify`, `new-module`, `format-change`)
+- **Agent skills**: `.agents/skills/` (`verify`, `new-module`, `format-change`, `shadcn-svelte`)
 
 <!-- antislop:start -->
 ## antislop
