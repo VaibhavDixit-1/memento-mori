@@ -68,6 +68,11 @@ Before exploring, use this map and the linked docs. Do not spend time scanning g
 - Use Tailwind CSS v4 for component variants and routine layout. It is configured through `@tailwindcss/vite` and `src/routes/layout.css`. Keep the shared palette and shape tokens in CSS variables; customize generated defaults to those tokens instead of adding one-off colors or spacing.
 - Import only what a screen uses: named imports for single components (for example, `Button` or `Input`), namespace imports for compound components (for example, `Dialog`), and only the Phosphor icons used. Follow the icon library in `components.json`.
 - Read `.agents/skills/shadcn-svelte/SKILL.md` when adding or composing these components; use its project aliases and Svelte 5 patterns.
+- Do not call a screen "shadcn-style" because it imports one Button. Build screens from shared shadcn-svelte components and semantic tokens; raw buttons, custom one-off control styles, Unicode action symbols, and letter-as-icon substitutes are not acceptable for normal app UI.
+- Use the configured Phosphor icon components for all visual icons. Common actions are icon-only with a clear `aria-label` and a shadcn Tooltip; navigation keeps concise text labels for orientation.
+- Use actual icon components in curated icon pickers and show the chosen icon in Area/Project rows. Never derive an icon from a string's first letter.
+- Before adding visual UI, inspect the affected screen at desktop and phone sizes in a browser. Compare against `docs/DESIGN.md`, fix overflow and inconsistent control sizing, and do not report a visual fix based only on typecheck/build.
+- Favor reusable composition over dense inline markup and per-screen CSS. Let generated local UI components carry interaction, focus, hover, disabled, and dark-theme styling; screen styles should express layout only.
 
 ## Verification
 - Run the `verify` skill (`.agents/skills/verify/SKILL.md`) before reporting work as done. Report honestly what passed, failed, or could not run (e.g., Android device build).

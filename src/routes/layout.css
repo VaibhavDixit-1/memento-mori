@@ -23,9 +23,22 @@
 	--border: #262626;
 	--input: #555555;
 	--ring: #c8dc68;
-	--radius: 0.6rem;
-	--radius-control: 999px;
+	--radius: 0.7rem;
+	--surface: #121212;
+	--surface-raised: #1b1b1b;
+	--text: var(--foreground);
+	--text-muted: var(--muted-foreground);
+	--text-dim: #858585;
+	--bg: var(--background);
+	--accent-secondary: var(--destructive);
+	--radius-card: var(--radius);
+	--radius-control: 0.55rem;
 }
+
+html, body { min-height: 100%; background: var(--background); color: var(--foreground); }
+body { margin: 0; font-family: Inter, ui-sans-serif, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+button, input, textarea, select { font: inherit; }
+::selection { background: color-mix(in srgb, var(--primary) 35%, transparent); }
 
 @theme inline {
 	--color-background: var(--background);
