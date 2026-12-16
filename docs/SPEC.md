@@ -26,6 +26,10 @@ An eligible root Task can be promoted to a Project. The stable ID, title/name, b
 
 The shell has three product tabs: Act, Time, and View. Act has separate Areas, Projects, and Tasks screens. Time remains a placeholder until Plan 04. View contains Calendar and Stats placeholders until Plan 05. Diagnostics remains available as a development utility outside the three product tabs.
 
+## Keyboard and command access
+
+Desktop workflows should support keyboard-centric use, favoring letter-based and sequential shortcuts where they fit. Provide a command palette and dedicated search, each available from a keyboard shortcut; exact sequences and command scope will be settled with those modules. Keyboard access complements touch-first phone navigation, and core actions must remain usable without a physical keyboard.
+
 Plan 02 does not include a dedicated quick-add feature, custom ordering, due/start dates, tags, repeats, reminders, calendar behavior, statistics, time tracking, or Pomodoro.
 
 ## Safe edits

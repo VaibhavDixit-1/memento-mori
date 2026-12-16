@@ -11,6 +11,7 @@ Add entries under `[Unreleased]` at the end of a milestone or significant featur
 - Added the dark responsive shell, auto-loaded diagnostics and future module placeholders, typed storage and notification helpers, SAF folder access on Android, Linux file operations, Markdown/JSONL codecs, a rebuildable index cache, and a virtualized 5,000-row diagnostics list.
 - Added the Act / Time / View navigation and Area and Project create, edit, archive, and unarchive screens. Rust owns their record writes, revision checks, and indexed list summaries on Linux and Android SAF.
 - Added indexed task collections, task create/edit/flag/status and lifecycle operations, nested task presentation, child decision controls, restoration, permanent deletion from Trash, and promotion of eligible root tasks to Projects.
+- Added the CachyOS/Arch pacman build and install script with local installation instructions.
 - Finalized Plan 02 format and product documentation for Area, Project, Task, flags, status history, hierarchy, and lifecycle behavior.
 
 ### Fixed
