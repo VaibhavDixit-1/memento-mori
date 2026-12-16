@@ -5,9 +5,31 @@ Plain files in one synced folder are the source of truth. No backend.
 
 ## Stack
 - **Frontend**: SvelteKit (`@sveltejs/adapter-static`, SPA mode with `ssr = false`), Svelte 5 (runes only), TypeScript (`strict: true`, `checkJs: true`), Vite 8
+- **UI components**: Bits UI primitives with local shadcn-svelte generated components; Tailwind CSS v4
 - **Backend / Native**: Rust (edition 2024), Tauri 2 (`src-tauri/src/lib.rs` entry point, Linux desktop + Android)
-- **Package manager**: `pnpm`
+- **Package manager**: `pnpm` (use `pnpm-lock.yaml`; do not introduce npm/yarn lockfiles)
 - **Theme**: Dark only for v1
+
+## Repository Map
+- `src/routes/` — SvelteKit SPA shell and global styles
+- `src/lib/` — shared frontend core, typed Tauri wrappers, utilities, and UI components
+- `src/modules/<name>/` — app feature modules, auto-loaded by the shell
+- `src-tauri/src/` — Rust commands, storage, indexing, and record logic
+- `src-tauri/plugins/` — project-owned native plugins, including Android SAF support
+- `src-tauri/capabilities/` — Tauri permissions
+- `src-tauri/gen/android/` — generated Android project plus tracked Android integration source
+- `static/` — files copied directly into the frontend build
+- `docs/` — product spec, architecture, formats, design, and development notes
+- `docs/plans/` — milestone plans and decisions
+- `.agents/skills/` — project-specific agent workflows
+- `test-vault/` — ignored local workspace for exercising app file writes; select it through Diagnostics
+
+Before exploring, use this map and the linked docs. Do not spend time scanning generated or dependency directories (`node_modules/`, `build/`, `dist/`, `.svelte-kit/`, Rust `target/`, or Android Gradle build output) unless the task is specifically about them. Preserve source assets such as `static/` and `src-tauri/icons/`.
+
+## Command Output
+- Use `pnpm` commands, not npm. For dependency installation, use `pnpm install --silent` when normal diagnostics are not needed.
+- When invoking Vite directly for a build, pass `--logLevel error`; preserve the command's exit status.
+- Keep output concise when inspecting files and build logs. If a quiet command fails or hides useful context, rerun only the relevant command with normal diagnostics.
 
 ## Working Style (Vibecoding)
 - **Move fast, build cleanly.** Make substantial, cohesive progress rather than tiny overly cautious steps. Refactor nearby code freely when it improves clarity or removes duplication.

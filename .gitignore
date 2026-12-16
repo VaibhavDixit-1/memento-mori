@@ -1,8 +1,12 @@
 .DS_Store
 node_modules
 /build
+/dist
 /.svelte-kit
 /package
+/package-lock.json
+/npm-shrinkwrap.json
+/test-vault/
 .vscode
 .env
 .env.*

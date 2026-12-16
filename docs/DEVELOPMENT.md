@@ -24,6 +24,9 @@ Standard technical details, commands, and stack gotchas for Memento Mori (`Tauri
 - `cargo test --manifest-path src-tauri/Cargo.toml` — Run Rust unit tests
 - `cargo clippy --manifest-path src-tauri/Cargo.toml` — Lint Rust code
 
+## Local Test Workspace
+The repository-local `test-vault/` directory is ignored by Git and can be used to inspect files created by the app during manual development. On desktop, open Diagnostics, choose `test-vault/` as the workspace, then initialize the layout or create records. The app remembers the selected workspace in its app configuration; choose the test vault again if the app is currently pointed at another folder. Do not put personal synced data in this disposable test workspace.
+
 ## Repository Layout
 - `src/routes/` — SvelteKit routes (`+layout.ts` sets `export const ssr = false;`)
 - `src/lib/` — Shared frontend utilities, typed Tauri IPC wrappers, core shell helpers (`$lib` alias)
