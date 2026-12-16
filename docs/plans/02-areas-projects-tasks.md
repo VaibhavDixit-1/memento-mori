@@ -20,7 +20,7 @@ This plan records decisions confirmed by the user on 2026-12-15. Other existing 
 ### Flags
 
 - Use **flags**, not priority levels. A flag is a lightweight user-set marker and is not an ordering score.
-- The initial task UI supports a boolean `flagged` field, quick toggle, and a Flagged collection. No priority picker or numeric priority scale.
+- The task UI supports an optional `flag` color (`red`, `yellow`, `green`, or `blue`), quick toggle/cycle, and a Flagged collection. Flags are not a priority score.
 
 ### Status and completion
 
@@ -91,7 +91,7 @@ title: "Choose a training plan"
 area: "a1b2c3d4"
 project: ""
 parent: ""
-flagged: true
+flag: "red"
 status:
   open: "2026-12-14T09:00:00+05:30"
   done: "2026-12-14T10:00:00+05:30"

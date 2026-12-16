@@ -44,7 +44,7 @@ pub struct TaskSummary {
     pub area_id: Option<String>,
     pub project_id: Option<String>,
     pub parent_id: Option<String>,
-    pub flagged: bool,
+    pub flag_color: Option<String>,
     pub created: Option<String>,
     pub modified_ms: u128,
 }
@@ -250,11 +250,7 @@ pub async fn create_record(app: AppHandle, kind: String, mut fields: BTreeMap<St
         fields.insert("id".into(), Value::String(id.clone()));
         if kind == "task" {
             fields.insert("status".into(), serde_json::json!({ "open": timestamp() }));
-            match fields.get("flagged") {
-                Some(value) if value.is_boolean() => {},
-                Some(_) => return Err("Task flag must be true or false".into()),
-                None => { fields.insert("flagged".into(), Value::Bool(false)); }
-            }
+            validate_task_flag(&mut fields)?;
         } else {
             fields.insert("status".into(), Value::String("active".into()));
         }
@@ -281,7 +277,7 @@ pub async fn update_record(app: AppHandle, kind: String, id: String, fields: BTr
         for (key,value) in fields { if key != "id" { merged.insert(key,value); } }
         for key in clear_fields { if matches!(key.as_str(), "area" | "project" | "parent" | "color" | "icon") { merged.remove(&key); } }
         if kind == "task" {
-            if merged.get("flagged").is_some_and(|value| !value.is_boolean()) { return Err("Task flag must be true or false".into()); }
+            validate_task_flag(&mut merged)?;
             validate_task_status(&parsed)?;
             validate_task_title(&merged)?;
             let title = merged.get("title").and_then(Value::as_str).unwrap_or_default().trim().to_owned();
@@ -305,6 +301,15 @@ pub async fn update_record(app: AppHandle, kind: String, id: String, fields: BTr
         let parsed = codecs::parse_markdown(&text)?;
         Ok(to_document(&kind,path,text,parsed))
     }).await.map_err(|e| e.to_string())?
+}
+
+fn validate_task_flag(fields: &mut BTreeMap<String, Value>) -> Result<(), String> {
+    if let Some(value) = fields.get("flag") {
+        if !value.is_null() && !value.as_str().is_some_and(|v| matches!(v, "red" | "yellow" | "green" | "blue")) {
+            return Err("Task flag must be red, yellow, green, blue, or empty".into());
+        }
+    }
+    Ok(())
 }
 
 #[tauri::command]
@@ -421,14 +426,15 @@ fn descendants<'a>(files: &'a [TaskFile], parent_id: &str, seen: &mut std::colle
 }
 
 #[tauri::command]
-pub async fn set_task_flag(app: AppHandle, id: String, flagged: bool, expected_revision: String) -> Result<RecordDocument, String> {
+pub async fn set_task_flag(app: AppHandle, id: String, flag: Option<String>, expected_revision: String) -> Result<RecordDocument, String> {
     if !valid_id(&id) { return Err("Invalid task ID".into()); }
+    if flag.as_deref().is_some_and(|v| !matches!(v, "red" | "yellow" | "green" | "blue")) { return Err("Choose red, yellow, green, blue, or no flag".into()); }
     tauri::async_runtime::spawn_blocking(move || {
         let Some((path, source, mut record)) = find_document(&app, "task", &id)? else { return Err("This task no longer exists. Refresh the list and try again.".into()); };
         if path.starts_with("tasks/trash/") { return Err("Restore this task from Trash first.".into()); }
         validate_task_status(&record)?;
         if hash(&source) != expected_revision { return Err("This synced file changed while it was open. Reload it before editing.".into()); }
-        record.fields.insert("flagged".into(), Value::Bool(flagged));
+        match flag { Some(value) => { record.fields.insert("flag".into(), Value::String(value)); }, None => { record.fields.remove("flag"); } }
         write_parsed(&app, &path, &record)?;
         let text = read_workspace_file(&app, &path)?;
         let parsed = codecs::parse_markdown(&text)?;
@@ -594,7 +600,7 @@ pub async fn promote_task(app: AppHandle, id: String, expected_revision: String)
         let target=format!("projects/{id}.md");
         let mut project_fields=task.fields.clone();
         let title=project_fields.remove("title").and_then(|value|value.as_str().map(str::to_owned)).unwrap_or_default();
-        project_fields.remove("flagged");project_fields.remove("parent");project_fields.remove("project");
+        project_fields.remove("flag");project_fields.remove("parent");project_fields.remove("project");
         project_fields.insert("name".into(),Value::String(title));
         project_fields.insert("status".into(),Value::String("active".into()));
         let project=MarkdownRecord::new(project_fields,task.body.clone());
@@ -631,5 +637,12 @@ mod tests {
         assert!(validate_task_status(&valid).is_ok());
         let scalar=MarkdownRecord::new([("status".into(),Value::String("open".into()))].into_iter().collect(),String::new());
         assert!(validate_task_status(&scalar).is_err());
+    }
+    #[test] fn task_flag_colors_validate() {
+        let mut fields = BTreeMap::new();
+        fields.insert("flag".into(), Value::String("blue".into()));
+        assert!(validate_task_flag(&mut fields).is_ok());
+        fields.insert("flag".into(), Value::String("purple".into()));
+        assert!(validate_task_flag(&mut fields).is_err());
     }
 }

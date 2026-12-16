@@ -22,7 +22,7 @@
   let directArea = $state('');
   let directProject = $state('');
   let parentId = $state('');
-  let flagged = $state(false);
+  let flagColor = $state<'red' | 'yellow' | 'green' | 'blue' | ''>('');
   let busy = $state(false);
   let loading = $state(true);
   let error = $state('');
@@ -65,15 +65,15 @@
   }
 
   function reset() {
-    editor = null; creating = false; title = ''; body = ''; directArea = ''; directProject = ''; parentId = ''; flagged = false; snapshot = ''; formError = '';
+    editor = null; creating = false; title = ''; body = ''; directArea = ''; directProject = ''; parentId = ''; flagColor = ''; snapshot = ''; formError = '';
   }
-  function dirty() { return JSON.stringify([title, body, directArea, directProject, parentId, flagged]) !== snapshot; }
+  function dirty() { return JSON.stringify([title, body, directArea, directProject, parentId, flagColor]) !== snapshot; }
   function closeEditor() { if (dirty() && !window.confirm('Discard these task changes?')) return; reset(); }
   function beginCreate(parent: string | null = null) {
     reset(); creating = true; parentId = parent ?? '';
     if (!parent && collection === 'area') directArea = areaId;
     if (!parent && collection === 'project') directProject = projectId;
-    snapshot = JSON.stringify([title, body, directArea, directProject, parentId, flagged]);
+    snapshot = JSON.stringify([title, body, directArea, directProject, parentId, flagColor]);
   }
   async function beginEdit(row: TaskSummary) {
     busy = true; error = '';
@@ -81,13 +81,14 @@
       const doc = await storage.getRecord('task', row.id);
       if (!doc) throw new Error('This task is missing. Refresh the list and try again.');
       editor = doc; creating = false; title = String(doc.fields.title ?? ''); body = doc.body;
-      directArea = String(doc.fields.area ?? ''); directProject = String(doc.fields.project ?? ''); parentId = String(doc.fields.parent ?? ''); flagged = doc.fields.flagged === true;
-      snapshot = JSON.stringify([title, body, directArea, directProject, parentId, flagged]);
+      directArea = String(doc.fields.area ?? ''); directProject = String(doc.fields.project ?? ''); parentId = String(doc.fields.parent ?? ''); flagColor = String(doc.fields.flag ?? '') as typeof flagColor;
+      snapshot = JSON.stringify([title, body, directArea, directProject, parentId, flagColor]);
     } catch (cause) { error = cause instanceof Error ? cause.message : String(cause); }
     finally { busy = false; }
   }
   function fields(): RecordFields {
-    const result: RecordFields = { title: title.trim(), flagged };
+    const result: RecordFields = { title: title.trim() };
+    if (flagColor) result.flag = flagColor;
     if (directArea) result.area = directArea;
     if (directProject) result.project = directProject;
     if (parentId) result.parent = parentId;
@@ -99,6 +100,7 @@
       ...(!directArea && editor.fields.area ? ['area'] : []),
       ...(!directProject && editor.fields.project ? ['project'] : []),
       ...(!parentId && editor.fields.parent ? ['parent'] : []),
+      ...(!flagColor && editor.fields.flag ? ['flag'] : []),
     ];
   }
   async function allTaskRows(): Promise<TaskSummary[]> {
@@ -119,7 +121,7 @@
   async function reloadEditor() { if (editor) await beginEdit({ id: editor.id } as TaskSummary); }
   async function toggleFlag(row: TaskSummary) {
     busy = true; error = '';
-    try { const doc = await storage.getRecord('task', row.id); if (!doc) throw new Error('Task is missing'); await storage.setTaskFlag(row.id, !row.flagged, doc.revision); await load(); }
+    try { const doc = await storage.getRecord('task', row.id); if (!doc) throw new Error('Task is missing'); await storage.setTaskFlag(row.id, row.flagColor ? null : 'red', doc.revision); await load(); }
     catch (cause) { error = cause instanceof Error ? cause.message : String(cause); }
     finally { busy = false; }
   }
@@ -221,7 +223,7 @@
         <label>Project<select bind:value={directProject} onchange={() => { if (directProject) directArea = ''; }}><option value="">Inherit or none</option>{#each projects.filter((item) => !item.archived || item.id === directProject) as project}<option value={project.id}>{project.title}{project.archived ? ' · archived' : ''} · {project.id.slice(0,6)}</option>{/each}</select></label>
         <label>Parent task<select bind:value={parentId}><option value="">No parent</option>{#if parentId && !tasks.some((row) => row.id === parentId)}<option value={parentId}>Linked task · {parentId}</option>{/if}{#each tasks.filter((row) => row.kind === 'task' && row.id !== editor?.id) as row}<option value={row.id}>{row.title} · {row.id.slice(0,6)}</option>{/each}</select></label>
       </div>
-      <label class="flag"><input type="checkbox" bind:checked={flagged} />Flag this task</label>
+      <fieldset class="flag-picker"><legend>Flag</legend>{#each ['red','yellow','green','blue'] as shade}<button type="button" class:chosen={flagColor === shade} aria-label={`${shade} flag`} aria-pressed={flagColor === shade} onclick={() => flagColor = flagColor === shade ? '' : shade as typeof flagColor}><span class={`flag-dot ${shade}`}></span></button>{/each}</fieldset>
       {#if formError}<p class="error" role="alert">{formError}</p>{#if editor}<Button type="button" variant="outline" onclick={reloadEditor}>Reload latest file</Button>{/if}{/if}
       <div class="actions"><Button type="submit" disabled={busy}>{busy ? 'Saving…' : 'Save task'}</Button><Button type="button" variant="ghost" onclick={closeEditor}>Cancel</Button></div>
     </form>
@@ -234,11 +236,11 @@
     {#if loading}<p class="muted">Loading tasks…</p>
     {:else if tasks.length === 0}<p class="muted">No tasks in this collection.</p>
     {:else}<ul class="task-list">{#each orderedTasks as row (row.id)}<li style={`--depth:${depth(row)}`}>
-      <div class="task-copy"><button class="task-title" onclick={() => void beginEdit(row)}>{row.title}</button><small>{context(row)}{context(row) ? ' · ' : ''}{row.status}{row.flagged ? ' · flagged' : ''}</small></div>
+      <div class="task-copy"><button class="task-title" onclick={() => void beginEdit(row)}>{row.title}</button><small>{context(row)}{context(row) ? ' · ' : ''}{row.status}</small></div>
       <div class="row-actions">
         {#if row.kind === 'trashed_task'}<Button size="sm" variant="ghost" disabled={busy} onclick={() => void restore(row)}>Restore</Button><Button size="sm" variant="ghost" disabled={busy} onclick={() => void permanentlyDelete(row)}>Delete forever</Button>
         {:else if row.kind === 'done_task'}<Button size="sm" variant="ghost" disabled={busy} onclick={() => void setStatus(row, 'open')}>Reopen</Button><Button size="sm" variant="ghost" disabled={busy} onclick={() => void setStatus(row, 'done')}>Mark done</Button><Button size="sm" variant="ghost" disabled={busy} onclick={() => void setStatus(row, 'wont')}>Won’t do</Button><Button size="sm" variant="ghost" disabled={busy} onclick={() => void trash(row)}>Trash</Button>
-        {:else}<Button size="sm" variant="ghost" aria-label={row.flagged ? 'Remove flag' : 'Flag task'} disabled={busy} onclick={() => void toggleFlag(row)}>{row.flagged ? 'Unflag' : 'Flag'}</Button><Button size="sm" variant="ghost" disabled={busy} onclick={() => beginCreate(row.id)}>Subtask</Button><Button size="sm" variant="ghost" disabled={busy} onclick={() => void setStatus(row, 'done')}>Done</Button><Button size="sm" variant="ghost" disabled={busy} onclick={() => void setStatus(row, 'wont')}>Won’t</Button><Button size="sm" variant="ghost" disabled={busy} onclick={() => void trash(row)}>Trash</Button>{#if !row.parentId && !row.projectId}<Button size="sm" variant="ghost" disabled={busy} onclick={() => void promote(row)}>Promote</Button>{/if}{/if}
+        {:else}<Button size="icon-sm" variant="ghost" aria-label={row.flagColor ? 'Remove flag' : 'Flag task'} disabled={busy} onclick={() => void toggleFlag(row)}><span class="row-flag" class:red={row.flagColor === 'red' || !row.flagColor} class:yellow={row.flagColor === 'yellow'} class:green={row.flagColor === 'green'} class:blue={row.flagColor === 'blue'}>⚑</span></Button><Button size="icon-sm" variant="ghost" aria-label="Add subtask" disabled={busy} onclick={() => beginCreate(row.id)}>＋</Button><Button size="icon-sm" variant="ghost" aria-label="Mark done" disabled={busy} onclick={() => void setStatus(row, 'done')}>✓</Button><Button size="icon-sm" variant="ghost" aria-label="Mark won't do" disabled={busy} onclick={() => void setStatus(row, 'wont')}>⊘</Button><Button size="icon-sm" variant="ghost" aria-label="Move to trash" disabled={busy} onclick={() => void trash(row)}>⌫</Button>{#if !row.parentId && !row.projectId}<Button size="icon-sm" variant="ghost" aria-label="Promote to project" disabled={busy} onclick={() => void promote(row)}>↗</Button>{/if}{/if}
       </div>
       {#if transitionTarget?.id === row.id}<div class="decision" role="group" aria-label="Complete task and subtasks"><span>Open subtasks before marking {transitionStatus === 'done' ? 'done' : 'won’t do'}:</span><Button size="sm" disabled={busy} onclick={() => void finishTransition('done')}>Mark subtasks done</Button><Button size="sm" variant="outline" disabled={busy} onclick={() => void finishTransition('wont')}>Mark subtasks won’t</Button><Button size="sm" variant="ghost" onclick={() => void finishTransition('cancel')}>Cancel</Button></div>{/if}
       {#if trashTarget?.id === row.id}<div class="decision" role="group" aria-label="Trash task and subtasks"><span>Subtasks: reparent or move subtree to Trash</span><Button size="sm" disabled={busy} onclick={() => void finishTrash('reparent')}>Reparent</Button><Button size="sm" variant="outline" disabled={busy} onclick={() => void finishTrash('subtree')}>Trash subtree</Button><Button size="sm" variant="ghost" onclick={() => void finishTrash('cancel')}>Cancel</Button></div>{/if}
@@ -247,5 +249,5 @@
 </section>
 
 <style>
-  .tasks-screen{display:grid;gap:18px}.collections,.toolbar,.actions,.row-actions,.decision{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.toolbar{justify-content:space-between}.toolbar :global(input){max-width:360px}.task-list{list-style:none;padding:0;margin:0;display:grid;gap:6px}.task-list li{padding:12px 8px 12px calc(8px + var(--depth)*20px);border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.task-copy{min-width:0;display:grid;gap:4px}.task-title{font:inherit;font-weight:600;text-align:left;background:none;color:var(--text);border:0;padding:0;cursor:pointer}.task-copy small,.muted{color:var(--text-muted)}.row-actions{justify-content:flex-end}.decision{width:100%;padding:10px;border:1px solid var(--border);border-radius:8px}.editor{display:grid;gap:16px;max-width:900px}.editor header{display:flex;justify-content:space-between;align-items:center}.editor h2{margin:0}.eyebrow{margin:0 0 5px;color:var(--text-muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.08em}.editor label,.filter{display:grid;gap:6px}.editor textarea,.editor select,.filter select{width:100%;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:10px;font:inherit}.selectors{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.editor .flag{display:flex;align-items:center;gap:8px}.error{color:var(--danger,#e28378)}@media(max-width:760px){.task-list li{align-items:flex-start;flex-direction:column}.row-actions{justify-content:flex-start}.selectors{grid-template-columns:1fr}.collections{overflow:auto;flex-wrap:nowrap}.collections :global(button){min-height:42px;white-space:nowrap}}
+  .tasks-screen{display:grid;gap:18px}.collections,.toolbar,.actions,.row-actions,.decision{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.toolbar{justify-content:space-between}.toolbar :global(input){max-width:360px}.task-list{list-style:none;padding:0;margin:0;display:grid;gap:6px}.task-list li{padding:12px 8px 12px calc(8px + var(--depth)*20px);border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.task-copy{min-width:0;display:grid;gap:4px}.task-title{font:inherit;font-weight:600;text-align:left;background:none;color:var(--text);border:0;padding:0;cursor:pointer}.task-copy small,.muted{color:var(--text-muted)}.row-actions{justify-content:flex-end}.decision{width:100%;padding:10px;border:1px solid var(--border);border-radius:8px}.editor{display:grid;gap:16px;max-width:900px}.editor header{display:flex;justify-content:space-between;align-items:center}.editor h2{margin:0}.eyebrow{margin:0 0 5px;color:var(--text-muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.08em}.editor label,.filter{display:grid;gap:6px}.editor textarea,.editor select,.filter select{width:100%;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:10px;font:inherit}.selectors{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.flag-picker{display:flex;align-items:center;gap:10px;border:0;padding:0;margin:0}.flag-picker legend{margin-right:8px}.flag-picker button{width:40px;height:40px;border-radius:999px;background:var(--surface);border:1px solid var(--border);display:grid;place-items:center}.flag-picker button.chosen{outline:2px solid var(--primary);outline-offset:2px}.flag-dot{width:18px;height:18px;border-radius:999px}.flag-dot.red{background:#e56b6f}.flag-dot.yellow{background:#e6c45c}.flag-dot.green{background:#71b58b}.flag-dot.blue{background:#6e9ee8}.error{color:var(--danger,#e28378)}@media(max-width:760px){.task-list li{align-items:flex-start;flex-direction:column}.row-actions{justify-content:flex-start}.selectors{grid-template-columns:1fr}.collections{overflow:auto;flex-wrap:nowrap}.collections :global(button){min-height:42px;white-space:nowrap}}
 </style>

@@ -33,7 +33,7 @@ id: "a1b2c3d4"
 name: "Health"
 status: "active" # active | archived
 created: "2026-12-15T09:00:00+05:30"
-color: "#7a9e7e"
+color: "green"
 icon: "activity"
 ---
 Area notes.
@@ -50,7 +50,7 @@ name: "Run a 10K"
 status: "active" # active | archived
 created: "2026-12-15T09:05:00+05:30"
 area: "a1b2c3d4" # optional Area ID
-color: "#8d84bf"
+color: "blue"
 icon: "briefcase"
 ---
 Project notes.
@@ -68,7 +68,7 @@ created: "2026-12-15T09:10:00+05:30"
 area: "a1b2c3d4" # direct Area assignment, or empty/omitted
 project: "" # direct Project assignment, or empty/omitted
 parent: "" # parent Task ID, or empty/omitted
-flagged: false
+flag: "red" # red | yellow | green | blue; omit when unflagged
 status:
   open: "2026-12-15T09:10:00+05:30"
 ---
@@ -76,6 +76,8 @@ Task notes remain in the Markdown body.
 ```
 
 A Task has at most one direct `area` or `project` assignment. With neither set, a child inherits the nearest explicit assignment from its parent chain; a child may override inherited context with its own assignment. A Project's Area is derived through the Project and is not copied onto its Tasks.
+
+Task `flag` is optional and accepts `red`, `yellow`, `green`, or `blue`; omit it to leave the task unflagged.
 
 `status` is a mapping from `open`, `done`, and `wont` to the most recent ISO timestamp for each status. The current status is the entry with the latest instant. It is status history by state, not a full event log. New tasks start with `open`. Reopening adds or updates the `open` timestamp.
 

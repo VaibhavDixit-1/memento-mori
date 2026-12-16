@@ -15,5 +15,7 @@ Add entries under `[Unreleased]` at the end of a milestone or significant featur
 - Finalized Plan 02 format and product documentation for Area, Project, Task, flags, status history, hierarchy, and lifecycle behavior.
 
 ### Fixed
+- Replaced fragile native Area/Project color and icon selects with explicit accessible choice controls and aligned common app actions with the icon-only UI direction.
+- Added colored task flags (red, yellow, green, blue) with read compatibility for existing boolean flags and no eager file migration.
 - Made Android SAF writes work across document providers, corrected Android text reads, and documented debug APK installation and device testing.
 - Removed obsolete UI-mode guidance and bundled skill copies. Clarified Git guidance to keep existing work in the current checkout and avoid unrequested parallel branches or worktrees.

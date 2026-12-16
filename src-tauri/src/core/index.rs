@@ -196,7 +196,8 @@ pub fn list_tasks_for(app: &AppHandle, collection: &str, query: Option<&str>, ar
         let mut visited = HashSet::new();
         let (effective_area,effective_project) = resolve_task_context(&row.id,&tasks,&project_areas,&mut visited);
         let parent_id=linked_id(row.fields.get("parent"));
-        let flagged=row.fields.get("flagged").and_then(Value::as_bool).unwrap_or(false);
+        let flag_color=row.fields.get("flag").and_then(Value::as_str).map(str::to_owned);
+        let flagged=flag_color.is_some();
         let include = match collection {
             "inbox" => row.kind == "task" && effective_area.is_none() && effective_project.is_none(),
             "active" => row.kind == "task",
@@ -209,7 +210,7 @@ pub fn list_tasks_for(app: &AppHandle, collection: &str, query: Option<&str>, ar
         };
         if !include || (!needle.is_empty() && !row.title.to_lowercase().contains(&needle)) { continue; }
         let created=row.fields.get("created").and_then(Value::as_str).map(str::to_owned);
-        result.push(records::TaskSummary { kind:row.kind,path:row.path,id:row.id,title:row.title,status:row.status,area_id:effective_area,project_id:effective_project,parent_id,flagged,created,modified_ms:row.modified_ms.max(0) as u128 });
+        result.push(records::TaskSummary { kind:row.kind,path:row.path,id:row.id,title:row.title,status:row.status,area_id:effective_area,project_id:effective_project,parent_id,flag_color,created,modified_ms:row.modified_ms.max(0) as u128 });
     }
     result.sort_by(|a,b| {
         let sort_time = |task: &records::TaskSummary| {

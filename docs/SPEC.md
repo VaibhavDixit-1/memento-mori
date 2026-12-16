@@ -12,7 +12,7 @@ Areas and Projects can be edited and archived or unarchived. They are never hard
 
 ## Tasks
 
-Tasks support titles, Markdown notes, parent/Area/Project links, boolean `flagged`, and status history for `open`, `done`, and `wont`. The most recent timestamp in each status entry determines current status. Flags are markers, not ordering scores.
+Tasks support titles, Markdown notes, parent/Area/Project links, an optional red, yellow, green, or blue flag, and status history for `open`, `done`, and `wont`. The most recent timestamp in each status entry determines current status. Flags are markers, not ordering scores.
 
 Inbox contains unassigned root Tasks. Subtasks appear under their visible parent. The task destinations are Inbox, All Active, Flagged, Area, Project, Completed, and Trash. Search matches titles. Lists sort newest-created first, then title and ID; new records store `created`, and existing records without it use indexed file modification time as a fallback.
 

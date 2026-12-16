@@ -10,7 +10,8 @@ export type RecordKind = ContainerKind | 'task';
 export type RecordFields = Record<string, unknown>;
 export interface RecordDocument { kind: RecordKind; id: string; path: string; revision: string; fields: RecordFields; body: string }
 export interface RecordSummary { kind: RecordKind; id: string; path: string; title: string; status: string; areaId: string | null; color: string | null; icon: string | null; archived: boolean; created: string | null; modifiedMs: number }
-export interface TaskSummary { kind: 'task' | 'done_task' | 'trashed_task'; id: string; path: string; title: string; status: string; areaId: string | null; projectId: string | null; parentId: string | null; flagged: boolean; created: string | null; modifiedMs: number }
+export type TaskFlag = 'red' | 'yellow' | 'green' | 'blue';
+export interface TaskSummary { kind: 'task' | 'done_task' | 'trashed_task'; id: string; path: string; title: string; status: string; areaId: string | null; projectId: string | null; parentId: string | null; flagColor: TaskFlag | null; created: string | null; modifiedMs: number }
 export type TaskCollection = 'inbox' | 'active' | 'flagged' | 'completed' | 'trash' | 'area' | 'project';
 export type ChildTaskAction = 'done' | 'wont' | 'reparent' | 'subtree' | 'cancel';
 export const storage = {
@@ -36,7 +37,7 @@ export const storage = {
   createRecord: (kind: RecordKind, fields: RecordFields, body: string) => invoke<RecordDocument>('create_record', { kind, fields, body }),
   updateRecord: (kind: RecordKind, id: string, fields: RecordFields, body: string, expectedRevision: string, clearFields: string[] = []) => invoke<RecordDocument>('update_record', { kind, id, fields, body, expectedRevision, clearFields }),
   setArchived: (kind: ContainerKind, id: string, archived: boolean, expectedRevision: string) => invoke<RecordDocument>('set_archived', { kind, id, archived, expectedRevision }),
-  setTaskFlag: (id: string, flagged: boolean, expectedRevision: string) => invoke<RecordDocument>('set_task_flag', { id, flagged, expectedRevision }),
+  setTaskFlag: (id: string, flag: TaskFlag | null, expectedRevision: string) => invoke<RecordDocument>('set_task_flag', { id, flag, expectedRevision }),
   transitionTask: (id: string, status: 'open' | 'done' | 'wont', expectedRevision: string, childrenAction: ChildTaskAction | null = null) => invoke<RecordDocument>('transition_task', { id, status, expectedRevision, childrenAction }),
   trashTask: (id: string, expectedRevision: string, childrenAction: ChildTaskAction | null = null) => invoke<void>('trash_task', { id, expectedRevision, childrenAction }),
   restoreTask: (id: string, expectedRevision: string) => invoke<RecordDocument>('restore_task', { id, expectedRevision }),
