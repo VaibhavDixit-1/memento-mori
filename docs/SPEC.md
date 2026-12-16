@@ -1,49 +1,35 @@
 # Spec
 
-Product scope and settled decisions. Feature details remain intentionally lightweight until each module is built.
+This document records the product decisions confirmed in [Plan 02](plans/02-areas-projects-tasks.md). That plan takes precedence over older proposals elsewhere in the repository.
 
-## Product
-TickTick + Toggl style personal app: areas/projects, tasks, and a 24/7 time tracker in v1; calendar view later.
-Data is plain files in one folder synced between phone and laptop with Syncthing. No backend, no accounts.
-Phone: track time, quick-add tasks. Laptop: organize, time block.
+## Product and data
 
-## Hierarchy
-Area > Project > Task > Subtask.
-- Subtasks are real tasks with a `parent`.
-- A task can have no project or area (Inbox).
-- Tags are inherited down the chain (area > project > parent task > task > time entry). Each level can add its own.
+Memento Mori is a local-first personal organizer. Plain files in one user-selected synced folder are the source of truth. There is no backend or account service. Store links by stable IDs and preserve unknown YAML fields and Markdown bodies on edits.
+
+Hierarchy paths include `Area → Project → Task → Subtask`, `Area → Task`, and unassigned Inbox tasks. Subtasks are Tasks linked by `parent`; nesting can continue multiple levels. Resolve inherited properties from IDs at read time, nearest explicit level first. A Task may override inherited context locally. A Project's Area is derived and is not copied into its Tasks.
+
+Areas and Projects can be edited and archived or unarchived. They are never hard-deleted in Plan 02. Archived containers remain readable as link targets but cannot receive new assignments. Duplicate names are allowed and list context includes IDs and Area information where needed.
 
 ## Tasks
-- Storage: one Markdown file per task (`tasks/<id>.md`, completed archived under `tasks/done/YYYY-MM/<id>.md`, trashed under `tasks/trash/<id>.md`).
-- Core concept: title, note, status, start/due dates, tags, parent, project/area, time blocks, repeat rule, reminder. Exact field details will be refined when building the tasks module.
-- Checklists are `- [ ]` lines in the note.
-- Repeats: full rules (`due`, `completion`, or `catchup`), with completions logged in the task.
-- Delete moves to trash (`status: "deleted"`). Emptying trash is manual.
 
-## Time tracker
-- One timer at a time. Starting a new one stops the old.
-- Never idle: stopping falls back to an empty "Other" entry (24/7 tracking; sleep is an area).
-- An entry links to at most one of: task, project, area, or nothing.
-- Entries store only the direct link; project, area, and inherited tags are resolved dynamically.
-- Entries are editable; gaps/overlaps prompt the user (fill, allow, or keep).
-- Pomodoro defaults live on area/project and are editable from the running timer.
+Tasks support titles, Markdown notes, parent/Area/Project links, boolean `flagged`, and status history for `open`, `done`, and `wont`. The most recent timestamp in each status entry determines current status. Flags are markers, not ordering scores.
 
-## Areas and projects
-Each is a file (`areas/<id>.md`, `projects/<id>.md`) with name, color, icon (Phosphor), notes, status (`active`/`archived`), default tags, pomodoro (and `due` / `area` on projects).
+Inbox contains unassigned root Tasks. Subtasks appear under their visible parent. The task destinations are Inbox, All Active, Flagged, Area, Project, Completed, and Trash. Search matches titles. Lists sort newest-created first, then title and ID; new records store `created`, and existing records without it use indexed file modification time as a fallback.
 
-## Phone navigation
-Bottom tabs (`Tasks`, `Time`, `Projects`, later `Calendar`) and a quick-add button. Running-timer bar shows on the Time tab.
+Completing a parent with open children requires choosing `done`, `wont`, or cancel for those children. Trashing a parent with children requires reparenting, trashing the subtree, or canceling. No parent operation silently cascades or orphans children. Trash is reversible; permanent deletion is only available from Trash after confirmation.
 
-## Not doing
-- Imports from other apps, compatibility or migration code.
-- Backend or accounts.
-- Light theme (v1).
-- Calendar, subtask drag and drop, and Android persistent running-timer notification until after v1.
+Completed and won't-do Tasks use `tasks/done/YYYY-MM/` based on the user's local completion month. Trash uses `tasks/trash/`. Restore returns a Task to a valid active path and sets status to `open`.
 
-## Related
-`yt.py` is a separate future script writing video tasks into the same synced folder once formats are finalized.
+An eligible root Task can be promoted to a Project. The stable ID, title/name, body, and Area are retained. Immediate child Tasks become top-level Tasks in the new Project; deeper descendants keep their parent links. Promotion must not overwrite existing files.
 
-## Settled / Open
-- **Settled**: One Markdown file per task (`docs/FORMAT.md`). Unknown fields must always round-trip untouched so schemas can evolve cleanly.
-- **Verify in Plan 01**: Android SAF folder access & persistence, notifications, and virtualized 5k-row scroll performance on Tauri 2.
-- **Later**: Calendar UI (likely a thin wrapper around a calendar library or custom grid).
+## Navigation
+
+The shell has three product tabs: Act, Time, and View. Act has separate Areas, Projects, and Tasks screens. Time remains a placeholder until Plan 04. View contains Calendar and Stats placeholders until Plan 05. Diagnostics remains available as a development utility outside the three product tabs.
+
+Plan 02 does not include a dedicated quick-add feature, custom ordering, due/start dates, tags, repeats, reminders, calendar behavior, statistics, time tracking, or Pomodoro.
+
+## Safe edits
+
+When an editor opens a record, it captures a content hash. Save compares the current file hash with that revision and stops if the file changed; the user can reload or cancel. Syncthing conflict copies block writes. Android SAF writes are in-place and are reported successful only after the provider stream closes.
+
+Malformed files are read-only. Missing ancestor links remain visible as broken context rather than being silently removed. Linux and Android must follow the same record and lifecycle rules.

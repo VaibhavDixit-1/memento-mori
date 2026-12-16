@@ -1,39 +1,29 @@
 # Architecture
 
-Small Rust + TypeScript core plus auto-loaded feature modules.
+Memento Mori is a local-first Tauri app. Markdown and JSONL files in the selected synced folder are authoritative; the application cache is rebuildable.
 
-## Layer split (Rust vs TypeScript)
-- **Rust (`src-tauri/src/`)**: owns heavy/platform work — desktop & Android SAF folder access, file reads/writes/moves/appends, Syncthing conflict detection, lossless YAML frontmatter & JSONL parsing/serialization, rebuildable local index cache in app-private storage, file watching, and Tauri plugin registration. Desktop writes use temp-file replacement; Android SAF writes go through the selected document provider and overwrite the document in place because SAF providers do not offer a portable atomic-replace operation.
-- **TypeScript Core (`src/lib/core/`)**: typed wrappers over Tauri IPC commands, active workspace state, event bus (bridging file-change events from Rust), record lookups by kind/ID, `import.meta.glob` module loader, and the responsive app shell + shared UI primitives (virtualized list, notifications helper).
-- **Feature Modules (`src/modules/<name>/`)**: `tasks`, `time`, `projects`, `calendar` (later), `diagnostics` (dev/health). Each exports a module definition from `src/modules/<name>/index.ts`, is auto-loaded without editing core, and reads other modules' records only through `ctx` lookups by ID (never direct cross-module imports).
+## Layer split
 
-## Module contract (sketch)
-```ts
-export interface AppModule {
-  id: string;
-  title: string;
-  icon?: string;
-  order?: number;
-  component: Component; // Svelte 5 component
-  onLoad?(ctx: AppContext): void | Promise<void>;
-  onFilesChanged?(paths: string[]): void;
-}
-```
-`ctx` exposes:
-- `storage`: folder selection/status, conflict list, low-level relative file helpers
-- `records`: indexed record queries & lookups by kind and ID (areas, projects, tasks, time entries)
-- `events`: subscribe/emit app events (e.g. `files-changed`, `index-rebuilt`, `folder-changed`)
-- `notifications`: permission check & local notification scheduling
+- **Performance goal**: Keep the interface responsive by doing filesystem, parsing, indexing, and other expensive or platform-bound work in Rust. Keep web technologies focused on rendering and interaction, with lightweight typed glue across IPC; choose the boundary based on measured cost rather than moving code to Rust solely for language uniformity.
+- **Rust (`src-tauri/src/`)** owns relative-path validation, desktop and SAF record access, Markdown/YAML parsing and serialization, revision hashes, relationship/lifecycle validation, atomic desktop writes, and the SQLite index.
+- **Android SAF plugin (`src-tauri/plugins/saf/`)** owns only provider operations: selecting the tree, listing entries, reading and writing documents, moving and deleting files. Rust performs record parsing and index work after those provider calls.
+- **TypeScript core (`src/lib/core/`)** contains typed IPC helpers, app context, module loading, event subscriptions, and notification helpers. UI code does not issue raw Tauri commands.
+- **Feature modules (`src/modules/<name>/`)** provide Act (Areas, Projects, Tasks), Time, View, and Diagnostics screens. Modules access shared data through typed core APIs and look records up by ID.
 
-## Storage & Android SAF
-- All paths passed between TS and Rust are **relative to the synced data folder root** (e.g. `tasks/k3x9a2.md`).
-- **Desktop (Linux)**: standard filesystem access + file watcher (`notify`), with atomic writes (write temp file + rename).
-- **Android**: user picks a folder via Android SAF (`ACTION_OPEN_DOCUMENT_TREE`) with persisted URI permissions (`takePersistableUriPermission`) stored in app-private config. File operations go through an Android SAF bridge (`DocumentFile` / `ContentResolver`) behind the same Rust storage trait so the rest of Rust and TS remain platform-agnostic. On Android, re-scan on app resume/foreground in addition to any active triggers.
+## Record operations
 
-## Index cache
-- Stored in app-private storage (never inside the synced folder), e.g. SQLite or binary/JSON snapshot.
-- Tracks relative path, modified timestamp/size, parsed frontmatter/record metadata, and Syncthing conflict paths (`*.sync-conflict-*`).
-- Incremental refresh at startup and on file change: re-parse only modified files, drop missing ones. Can be wiped and rebuilt from the synced folder at any time.
+`core::records` exposes list, get, create, update, archive, task flag/status, trash/restore/delete, and promotion operations. Updates carry a SHA-256 revision of the source file; Rust rereads the file before saving and rejects stale revisions. Creation and updates validate names, task relationships, parent cycles, and assignment targets. Paths are fixed by record kind and stable ID, never by user-entered names. Compound task moves preflight destinations and attempt rollback if a provider operation fails.
 
-## Sync and conflicts
-Syncthing creates `*.sync-conflict-*` copies when two devices edit the same file concurrently. The storage/index layer detects and indexes them separately without crashing, ready for a future conflict-resolution UI. Time files are per device (`time/YYYY-MM.<device>.jsonl`) to minimize conflicts.
+`core::index` maintains a rebuildable SQLite cache in app-private storage. It tracks workspace paths, content hashes, modification metadata, IDs, titles, current statuses, and frontmatter summaries. Linux filesystem notifications refresh it; Android refreshes through Rust over SAF on explicit refresh and app foreground. Lists read indexed summaries, while detail screens fetch full Markdown documents. SAF Kotlin performs provider operations only and does not parse or index record files.
+
+Task list queries use the SQLite index and resolve Area/Project context dynamically through each task's parent links. Status history is read from its timestamp map; tasks use distinct active, completed, and Trash locations. Android index/list work runs in Rust over SAF provider results, rather than parsing records in Kotlin.
+
+## Platform storage
+
+- **Linux** reads the selected workspace through `std::fs`. Writes use temp-file replacement where supported.
+- **Android** stores the persisted SAF tree URI in app-private preferences. Rust requests provider file operations through the plugin; provider writes are in-place, and success is returned only after output streams close.
+- Every workspace path is relative and rejects absolute paths and parent traversal. Conflict copies are detected before mutation.
+
+## Sync and malformed data
+
+The index can be rebuilt from the synced folder at any time. External edits are refreshed on Linux by the watcher and on Android when the app returns to the foreground. Edit revisions use content hashes rather than mtime and size. Malformed records are not converted into empty records for saving; they stay read-only until corrected.

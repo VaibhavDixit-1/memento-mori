@@ -1,76 +1,94 @@
 # File formats
 
-The synced data folder is the source of truth. Paths below are relative to its root.
-Each area, project, and task is stored as one Markdown file with YAML frontmatter. Fields may evolve as features are built, so parsers and serializers **must preserve unknown fields untouched** on every rewrite.
+The selected synced folder is the source of truth. Paths are relative to its root. Records use Markdown files with YAML frontmatter; notes remain in the Markdown body.
 
-## Rules
-- **IDs**: short random URL-safe strings (e.g. `k3x9a2`), generated once and never changed.
-- **Timestamps**: ISO 8601 strings with UTC offset (e.g. `"2026-12-02T18:00:00+00:00"`).
-- **Dates**: `"YYYY-MM-DD"` strings (always quoted in YAML so parsers do not coerce them into native date types).
-- **YAML strings**: always quoted when written.
-- **Unknown fields**: unchanged YAML field blocks (key, value, comments, and scalar spelling) are preserved verbatim when another field is edited. New or changed YAML strings, including dates, are written quoted. JSONL records retain unknown keys when decoded and re-encoded.
-- **Atomic writes**: write via temp-and-replace where supported so Syncthing never syncs a partial file.
-- **Conflicts**: Syncthing conflict files (`*.sync-conflict-*`) are never overwritten silently; they are surfaced to the app.
+## Shared rules
+
+- IDs are short, stable, URL-safe strings generated once. File paths use IDs, never editable names.
+- New timestamps use quoted ISO 8601 values with an explicit UTC offset.
+- A writer must preserve unknown YAML keys, nested values, comments, scalar spelling, and the Markdown body when changing known fields.
+- Malformed records are read-only until corrected. Never save a partially parsed record.
+- Desktop writes use temporary-file replacement. Android SAF writes update the selected document in place and count as successful only after the provider stream closes.
+- Syncthing conflict copies are indexed and block writes to the affected record.
+- No migration or schema rewrite is performed when opening existing files.
 
 ## Folder layout
-```
-areas/<id>.md                   active & archived areas
-projects/<id>.md                active & archived projects
-tasks/<id>.md                   open/active tasks (including subtasks & repeating tasks)
-tasks/done/YYYY-MM/<id>.md      completed non-repeating tasks, archived by completion month
-tasks/trash/<id>.md             soft-deleted tasks (`status: "deleted"`) until manual empty
-time/YYYY-MM.<device>.jsonl     time entries, one JSON object per line, per device per month
-```
-`<device>` is a short persistent device ID generated once per install and stored in app-private storage (not in this synced folder).
-The app also keeps a rebuildable local index cache in app-private storage (never inside this synced folder).
 
-## Minimal core fields vs. feature fields
-Core storage and indexing only rely on a tiny stable subset (`id`, `status`, `title`/`name`, `start`/`end`). All feature-specific fields below are valid defaults and can be extended per milestone.
-
-## Task (`tasks/<id>.md`)
-YAML frontmatter, then Markdown body (notes and `- [ ]` checklists).
-```markdown
----
-id: "k3x9a2"
-title: "Circuits problem set"
-status: "open"            # open | done | deleted
-parent: ""                # parent task id, or empty
-project: "p7q1jx"         # project id, or empty
-area: ""                  # area id, or empty (used when there is no project)
-tags: ["gate"]
-start: "2026-12-01"
-due: "2026-12-04"
-blocks: ["2026-12-02T18:00:00+00:00/2026-12-02T19:30:00+00:00"]
-repeat: ""                # iCalendar RRULE, e.g. "FREQ=WEEKLY;BYDAY=MO"
-repeat_from: "due"        # due | completion | catchup
-remind: "2026-12-04T09:00:00+00:00"
-done: []                  # completion timestamps/dates for repeating tasks
----
-Note text.
-- [ ] Question 1
+```text
+areas/<id>.md
+projects/<id>.md
+tasks/<id>.md
+tasks/done/YYYY-MM/<id>.md
+tasks/trash/<id>.md
+time/YYYY-MM.<device>.jsonl
 ```
 
-## Area (`areas/<id>.md`) and Project (`projects/<id>.md`)
-YAML frontmatter, then Markdown notes.
-```markdown
----
-id: "g4t1ar"
-name: "Guitar"
-color: "#e8a33d"
-icon: "music-notes"       # Phosphor icon name
-status: "active"          # active | archived
-tags: []
-pomodoro:
-  work: 25
-  break: 5
----
-```
-A project also supports `area: "<area id>"`, `due: "YYYY-MM-DD"`, and an optional `pomodoro` override.
+Areas and Projects can be archived without moving their files. Tasks in the `done` and `trash` folders retain their IDs and frontmatter.
 
-## Time entry (`time/YYYY-MM.<device>.jsonl`)
-One JSON object per line. `end: null` means the timer is currently running. Link fields (`task`, `project`, `area`) are optional (at most one set). Unknown keys must be preserved on line edits.
+## Area
+
+```yaml
+---
+id: "a1b2c3d4"
+name: "Health"
+status: "active" # active | archived
+created: "2026-12-15T09:00:00+05:30"
+color: "#7a9e7e"
+icon: "activity"
+---
+Area notes.
+```
+
+`color` and `icon` are optional curated display fields. `created` is written on new records to support deterministic newest-created-first lists. Existing records without it use indexed file modification time as the ordering fallback.
+
+## Project
+
+```yaml
+---
+id: "p1q2r3s4"
+name: "Run a 10K"
+status: "active" # active | archived
+created: "2026-12-15T09:05:00+05:30"
+area: "a1b2c3d4" # optional Area ID
+color: "#8d84bf"
+icon: "briefcase"
+---
+Project notes.
+```
+
+A Project belongs to zero or one Area. Existing links to archived Areas remain valid. New or changed assignments can target active Areas only.
+
+## Task
+
+```yaml
+---
+id: "t1u2v3w4"
+title: "Choose a training plan"
+created: "2026-12-15T09:10:00+05:30"
+area: "a1b2c3d4" # direct Area assignment, or empty/omitted
+project: "" # direct Project assignment, or empty/omitted
+parent: "" # parent Task ID, or empty/omitted
+flagged: false
+status:
+  open: "2026-12-15T09:10:00+05:30"
+---
+Task notes remain in the Markdown body.
+```
+
+A Task has at most one direct `area` or `project` assignment. With neither set, a child inherits the nearest explicit assignment from its parent chain; a child may override inherited context with its own assignment. A Project's Area is derived through the Project and is not copied onto its Tasks.
+
+`status` is a mapping from `open`, `done`, and `wont` to the most recent ISO timestamp for each status. The current status is the entry with the latest instant. It is status history by state, not a full event log. New tasks start with `open`. Reopening adds or updates the `open` timestamp.
+
+Completed and won't-do tasks are stored under `tasks/done/YYYY-MM/`, using the user's local completion month. Trashed tasks are stored under `tasks/trash/`; the path represents the trash state and does not add a `deleted` status to the history mapping. Restore moves the Task to its valid active path and sets status to `open`. Permanent deletion is allowed only from Trash after confirmation.
+
+Children remain separate Task files. Parent completion requires an explicit choice to mark open children `done`, mark them `wont`, or cancel. Trashing a parent with children requires reparenting, trashing the subtree, or canceling.
+
+## Time entry
+
+Time entries remain one JSON object per line in a per-device monthly file. Unknown JSON keys survive edits.
+
 ```jsonl
-{"id":"e1a2b3","start":"2026-12-02T18:00:00+00:00","end":"2026-12-02T18:25:00+00:00","task":"k3x9a2","note":"","tags":[]}
-{"id":"e1a2b4","start":"2026-12-02T18:25:00+00:00","end":null,"note":"","tags":[]}
+{"id":"e1a2b3","start":"2026-12-15T09:00:00+05:30","end":"2026-12-15T09:25:00+05:30","task":"t1u2v3w4","note":"","tags":[]}
 ```
-Project, area, and inherited tags are resolved via the linked task/project/area at read time, not duplicated on the time entry.
+
+Time tracking fields are outside Plan 02; this example documents the existing storage layout only.

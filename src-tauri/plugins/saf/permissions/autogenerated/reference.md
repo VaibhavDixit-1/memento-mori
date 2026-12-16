@@ -13,9 +13,6 @@ Enables the app's Android SAF workspace bridge commands.
 - `allow-append-line`
 - `allow-move-file`
 - `allow-delete-file`
-- `allow-rebuild-index`
-- `allow-index-summary`
-- `allow-lookup-record`
 
 ## Permission Table
 
@@ -81,32 +78,6 @@ Denies the delete_file command without any pre-configured scope.
 <tr>
 <td>
 
-`saf:allow-index-summary`
-
-</td>
-<td>
-
-Enables the index_summary command without any pre-configured scope.
-
-</td>
-</tr>
-
-<tr>
-<td>
-
-`saf:deny-index-summary`
-
-</td>
-<td>
-
-Denies the index_summary command without any pre-configured scope.
-
-</td>
-</tr>
-
-<tr>
-<td>
-
 `saf:allow-init-layout`
 
 </td>
@@ -152,32 +123,6 @@ Enables the list_tree command without any pre-configured scope.
 <td>
 
 Denies the list_tree command without any pre-configured scope.
-
-</td>
-</tr>
-
-<tr>
-<td>
-
-`saf:allow-lookup-record`
-
-</td>
-<td>
-
-Enables the lookup_record command without any pre-configured scope.
-
-</td>
-</tr>
-
-<tr>
-<td>
-
-`saf:deny-lookup-record`
-
-</td>
-<td>
-
-Denies the lookup_record command without any pre-configured scope.
 
 </td>
 </tr>
@@ -256,32 +201,6 @@ Enables the read_text command without any pre-configured scope.
 <td>
 
 Denies the read_text command without any pre-configured scope.
-
-</td>
-</tr>
-
-<tr>
-<td>
-
-`saf:allow-rebuild-index`
-
-</td>
-<td>
-
-Enables the rebuild_index command without any pre-configured scope.
-
-</td>
-</tr>
-
-<tr>
-<td>
-
-`saf:deny-rebuild-index`
-
-</td>
-<td>
-
-Denies the rebuild_index command without any pre-configured scope.
 
 </td>
 </tr>

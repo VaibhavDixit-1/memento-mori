@@ -5,8 +5,6 @@ import android.content.Intent
 import android.net.Uri
 import android.provider.DocumentsContract
 import java.util.UUID
-import org.json.JSONArray
-import org.json.JSONObject
 import androidx.documentfile.provider.DocumentFile
 import app.tauri.annotation.ActivityCallback
 import app.tauri.annotation.Command
@@ -24,7 +22,6 @@ import kotlinx.coroutines.launch
 @InvokeArg class PathArgs { lateinit var path: String }
 @InvokeArg class TextArgs { lateinit var path: String; lateinit var text: String }
 @InvokeArg class MoveArgs { lateinit var from: String; lateinit var to: String }
-@InvokeArg class LookupArgs { lateinit var kind: String; lateinit var id: String }
 
 @TauriPlugin
 class SafPlugin(private val activity: Activity) : Plugin(activity) {
@@ -53,6 +50,7 @@ class SafPlugin(private val activity: Activity) : Plugin(activity) {
   }
   private fun guardConflict(path: String) {
     val parts=path.split("/"); val name=parts.last(); val parentPath=parts.dropLast(1)
+    if(name.contains(".sync-conflict-")) throw IllegalStateException("Refusing to modify a Syncthing conflict file")
     var parent=root(); for(part in parentPath) parent=parent.findFile(part) ?: return
     if(parent.listFiles().any{it.name?.startsWith(name)==true && it.name?.contains(".sync-conflict-")==true}) throw IllegalStateException("Conflict copy exists for $path")
   }
@@ -102,29 +100,9 @@ class SafPlugin(private val activity: Activity) : Plugin(activity) {
     } catch(e:Exception) { invoke.reject(e.message ?: "Move failed") }
   }
   }
-  @Command fun deleteFile(invoke: Invoke) { scope.launch { try { val a=invoke.parseArgs(PathArgs::class.java); if(!file(a.path).delete()) throw IllegalStateException("Delete failed"); invoke.resolve() } catch(e:Exception){invoke.reject(e.message ?: "Delete failed")} }
+  @Command fun deleteFile(invoke: Invoke) { scope.launch { try { val a=invoke.parseArgs(PathArgs::class.java); guardConflict(a.path); if(!file(a.path).delete()) throw IllegalStateException("Delete failed"); invoke.resolve() } catch(e:Exception){invoke.reject(e.message ?: "Delete failed")} }
   }
   @Command fun initLayout(invoke: Invoke) { scope.launch { try { fun mkdir(path:String){var d=root();for(p in path.split('/'))d=d.findFile(p)?:d.createDirectory(p)?:throw IllegalStateException("Could not create $p")}; listOf("areas","projects","tasks","tasks/done","tasks/trash","time").forEach(::mkdir);invoke.resolve() }catch(e:Exception){invoke.reject(e.message ?: "Layout failed")} }
   }
   @Command fun workspaceStatus(invoke: Invoke) { val deviceId=prefs.getString("device_id", null) ?: java.util.UUID.randomUUID().toString().replace("-", "").take(8).also { prefs.edit().putString("device_id",it).apply() }; invoke.resolveObject(mapOf("root" to prefs.getString("root_uri", null), "deviceId" to deviceId)) }
-  private fun syncIndex(full: Boolean): Map<String, Int> {
-    val previous=if(full) JSONObject() else runCatching { JSONObject(prefs.getString("index_snapshot", "{}")) }.getOrDefault(JSONObject())
-    val snapshot=JSONObject(); val conflicts=JSONArray()
-    fun walk(dir:DocumentFile,prefix:String){dir.listFiles().forEach { f -> val name=f.name ?: return@forEach; val path=if(prefix.isEmpty())name else "$prefix/$name"; if(name.contains(".sync-conflict-")){conflicts.put(path)}; if(f.isDirectory){walk(f,path)} else if(name.endsWith(".md") || name.endsWith(".jsonl")) {
-      val mtime=f.lastModified(); val size=f.length(); val old=previous.optJSONObject(path); val record=if(old!=null && old.optLong("mtime")==mtime && old.optLong("size")==size) JSONObject(old.toString()) else {
-        val raw=runCatching{activity.contentResolver.openInputStream(f.uri)!!.bufferedReader().use{it.readText()}}.getOrDefault("")
-        val front=raw.substringAfter("---", "").substringBefore("---", "")
-        fun field(key:String)=Regex("(?m)^"+Regex.escape(key)+":\\s*(?:\"([^\"]*)\"|'([^']*)'|([^\\n#]+))").find(front)?.let{it.groupValues.drop(1).firstOrNull{v->v.isNotBlank()}?.trim()}.orEmpty()
-        JSONObject().put("id",field("id")).put("title",field("title").ifEmpty{field("name")}).put("status",field("status")).put("extra",front).put("raw",if(name.endsWith(".jsonl"))raw else "")
-      }; record.put("path",path).put("kind",when{path.startsWith("areas/")->"area";path.startsWith("projects/")->"project";path.startsWith("tasks/done/")->"done_task";path.startsWith("tasks/trash/")->"trashed_task";path.startsWith("tasks/")->"task";else->"time"}).put("mtime",mtime).put("size",size);snapshot.put(path,record)
-    } } }
-    walk(root(),""); prefs.edit().putString("index_snapshot",snapshot.toString()).putString("index_conflicts",conflicts.toString()).apply()
-    return mapOf("records" to snapshot.length(),"conflicts" to conflicts.length())
-  }
-  @Command fun rebuildIndex(invoke: Invoke) { scope.launch { try { invoke.resolveObject(syncIndex(true)) } catch(e:Exception){invoke.reject(e.message ?: "Index failed")} }
-  }
-  @Command fun indexSummary(invoke: Invoke) { scope.launch { try { invoke.resolveObject(syncIndex(false)) } catch(e:Exception){invoke.reject(e.message ?: "Index failed")} }
-  }
-  @Command fun lookupRecord(invoke: Invoke) { scope.launch { try { syncIndex(false); val a=invoke.parseArgs(LookupArgs::class.java); val cache=JSONObject(prefs.getString("index_snapshot","{}")); var found:JSONObject?=null; val keys=cache.keys(); while(keys.hasNext()){val value=cache.getJSONObject(keys.next());if(value.optString("kind")==a.kind && value.optString("id")==a.id){found=value;break}}; invoke.resolveObject(mapOf("record" to found?.let{mapOf("path" to it.optString("path"),"kind" to it.optString("kind"),"id" to it.optString("id"),"title" to it.optString("title"),"status" to it.optString("status"),"extra" to it.optString("extra"))})) }catch(e:Exception){invoke.reject(e.message ?: "Lookup failed")} }
-  }
 }

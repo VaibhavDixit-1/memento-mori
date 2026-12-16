@@ -319,18 +319,6 @@
           "markdownDescription": "Denies the delete_file command without any pre-configured scope."
         },
         {
-          "description": "Enables the index_summary command without any pre-configured scope.",
-          "type": "string",
-          "const": "allow-index-summary",
-          "markdownDescription": "Enables the index_summary command without any pre-configured scope."
-        },
-        {
-          "description": "Denies the index_summary command without any pre-configured scope.",
-          "type": "string",
-          "const": "deny-index-summary",
-          "markdownDescription": "Denies the index_summary command without any pre-configured scope."
-        },
-        {
           "description": "Enables the init_layout command without any pre-configured scope.",
           "type": "string",
           "const": "allow-init-layout",
@@ -353,18 +341,6 @@
           "type": "string",
           "const": "deny-list-tree",
           "markdownDescription": "Denies the list_tree command without any pre-configured scope."
-        },
-        {
-          "description": "Enables the lookup_record command without any pre-configured scope.",
-          "type": "string",
-          "const": "allow-lookup-record",
-          "markdownDescription": "Enables the lookup_record command without any pre-configured scope."
-        },
-        {
-          "description": "Denies the lookup_record command without any pre-configured scope.",
-          "type": "string",
-          "const": "deny-lookup-record",
-          "markdownDescription": "Denies the lookup_record command without any pre-configured scope."
         },
         {
           "description": "Enables the move_file command without any pre-configured scope.",
@@ -403,18 +379,6 @@
           "markdownDescription": "Denies the read_text command without any pre-configured scope."
         },
         {
-          "description": "Enables the rebuild_index command without any pre-configured scope.",
-          "type": "string",
-          "const": "allow-rebuild-index",
-          "markdownDescription": "Enables the rebuild_index command without any pre-configured scope."
-        },
-        {
-          "description": "Denies the rebuild_index command without any pre-configured scope.",
-          "type": "string",
-          "const": "deny-rebuild-index",
-          "markdownDescription": "Denies the rebuild_index command without any pre-configured scope."
-        },
-        {
           "description": "Enables the workspace_status command without any pre-configured scope.",
           "type": "string",
           "const": "allow-workspace-status",
@@ -439,10 +403,10 @@
           "markdownDescription": "Denies the write_text_atomic command without any pre-configured scope."
         },
         {
-          "description": "Enables the app's Android SAF workspace bridge commands.\n#### This default permission set includes:\n\n- `allow-pick-workspace`\n- `allow-workspace-status`\n- `allow-init-layout`\n- `allow-list-tree`\n- `allow-read-text`\n- `allow-write-text-atomic`\n- `allow-append-line`\n- `allow-move-file`\n- `allow-delete-file`\n- `allow-rebuild-index`\n- `allow-index-summary`\n- `allow-lookup-record`",
+          "description": "Enables the app's Android SAF workspace bridge commands.\n#### This default permission set includes:\n\n- `allow-pick-workspace`\n- `allow-workspace-status`\n- `allow-init-layout`\n- `allow-list-tree`\n- `allow-read-text`\n- `allow-write-text-atomic`\n- `allow-append-line`\n- `allow-move-file`\n- `allow-delete-file`",
           "type": "string",
           "const": "default",
-          "markdownDescription": "Enables the app's Android SAF workspace bridge commands.\n#### This default permission set includes:\n\n- `allow-pick-workspace`\n- `allow-workspace-status`\n- `allow-init-layout`\n- `allow-list-tree`\n- `allow-read-text`\n- `allow-write-text-atomic`\n- `allow-append-line`\n- `allow-move-file`\n- `allow-delete-file`\n- `allow-rebuild-index`\n- `allow-index-summary`\n- `allow-lookup-record`"
+          "markdownDescription": "Enables the app's Android SAF workspace bridge commands.\n#### This default permission set includes:\n\n- `allow-pick-workspace`\n- `allow-workspace-status`\n- `allow-init-layout`\n- `allow-list-tree`\n- `allow-read-text`\n- `allow-write-text-atomic`\n- `allow-append-line`\n- `allow-move-file`\n- `allow-delete-file`"
         }
       ]
     }

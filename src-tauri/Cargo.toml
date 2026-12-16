@@ -29,6 +29,8 @@ notify = "8"
 serde_yaml = "0.9"
 rusqlite = { version = "0.32", features = ["bundled"] }
 uuid = { version = "1", features = ["v4"] }
+chrono = { version = "0.4", features = ["clock"] }
+sha2 = "0.10"
 
 
 # Read the optimization guideline for more details: https://tauri.app/concept/size/#cargo-configuration

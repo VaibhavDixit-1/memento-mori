@@ -4,6 +4,12 @@ use std::collections::BTreeMap;
 #[derive(Debug, Clone, PartialEq)]
 pub struct MarkdownRecord { pub fields: BTreeMap<String, Value>, pub body: String, original_fields: BTreeMap<String, Value>, original_yaml: String }
 
+impl MarkdownRecord {
+    pub fn new(fields: BTreeMap<String, Value>, body: String) -> Self {
+        Self { original_fields: BTreeMap::new(), original_yaml: String::new(), fields, body }
+    }
+}
+
 pub fn parse_markdown(input: &str) -> Result<MarkdownRecord, String> {
     let input = input.strip_prefix('\u{feff}').unwrap_or(input);
     if !input.starts_with("---\n") && !input.starts_with("---\r\n") { return Err("missing YAML frontmatter".into()); }
@@ -117,6 +123,19 @@ pub fn short_id() -> String { uuid::Uuid::new_v4().simple().to_string()[..8].to_
         assert!(result.contains("due: \"2026-12-04\""));
         assert!(result.contains("title: \"New title\""));
         assert!(result.contains("custom: keep"));
+    }
+    #[test] fn status_map_comments_unknown_fields_and_body_survive_metadata_edit() {
+        let source = "---\n# locally added note\nid: \"t1\"\ntitle: \"Plan\"\nstatus:\n  open: \"2026-12-15T09:00:00+05:30\" # opened\n  done: \"2026-12-15T10:00:00+05:30\"\nfuture:\n  nested: [one, two]\n---\nBody line\n- [ ] Keep this checklist\n";
+        let mut record = parse_markdown(source).unwrap();
+        record.fields.insert("title".into(), serde_json::json!("Revised plan"));
+        let serialized = serialize_markdown(&record).unwrap();
+        assert!(serialized.contains("# locally added note"));
+        assert!(serialized.contains("# opened"));
+        assert!(serialized.contains("future:\n  nested: [one, two]"));
+        assert!(serialized.ends_with("Body line\n- [ ] Keep this checklist\n"));
+        let reparsed = parse_markdown(&serialized).unwrap();
+        assert_eq!(reparsed.fields["status"]["done"], "2026-12-15T10:00:00+05:30");
+        assert_eq!(reparsed.body, record.body);
     }
     #[test] fn conflict_names() { assert!(is_conflict_name("task.sync-conflict-20260101.md")); assert!(!is_conflict_name("task.md")); }
 }
